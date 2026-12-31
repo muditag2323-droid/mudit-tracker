@@ -1,1779 +1,1762 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#F8F9FB" />
-  <title>Mudit Tracker — Personal Dashboard</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Inter Font -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-          },
-          colors: {
-            canvas: '#F8F9FB',
-            surface: '#FFFFFF',
-            borderSubtle: '#E6E9EF',
-            ink: '#111827',
-            muted: '#64748B',
-            emeraldMain: '#059669',
-            emeraldSoft: '#ECFDF5',
-            indigoMain: '#4F46E5',
-            indigoSoft: '#EEF2FF',
-            amberMain: '#D97706',
-            amberSoft: '#FFFBEB',
-            roseMain: '#E11D48',
-            roseSoft: '#FFF1F2',
-          },
-          boxShadow: {
-            card: '0 2px 10px -3px rgba(17, 24, 39, 0.05), 0 1px 2px rgba(17, 24, 39, 0.03)',
-            elevated: '0 18px 40px -12px rgba(17, 24, 39, 0.14)',
-          }
-        }
-      }
-    };
-  </script>
-  <style>
-    * {
-      -webkit-tap-highlight-color: transparent;
-      box-sizing: border-box;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Mudit Tracker</title>
+<meta name="theme-color" content="#F6F8FC">
+<style>
+  :root {
+    --bg: #F6F8FC;
+    --surface: #FFFFFF;
+    --surface-2: #F1F5F9;
+    --border: #E5EAF2;
+    --text: #0F172A;
+    --text-2: #475569;
+    --muted: #94A3B8;
+    --primary: #4F46E5;
+    --primary-soft: #EEF2FF;
+    --coral: #F97316;
+    --coral-soft: #FFF7ED;
+    --emerald: #10B981;
+    --emerald-soft: #ECFDF5;
+    --amber: #F59E0B;
+    --amber-soft: #FFFBEB;
+    --rose: #EF4444;
+    --rose-soft: #FEF2F2;
+    --radius: 18px;
+    --shadow: 0 4px 20px rgba(15, 23, 42, 0.045);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    background:
+      radial-gradient(900px 420px at 0% -10%, rgba(254, 215, 170, 0.42), transparent 60%),
+      radial-gradient(900px 420px at 100% 0%, rgba(199, 210, 254, 0.42), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; background: none; border: none; }
 
-    html, body {
-      margin: 0;
-      padding: 0;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #F8F9FB;
-      color: #111827;
-      overflow-x: hidden;
-    }
+  .edit-only { display: none !important; }
+  body.editing .edit-only { display: inline-flex !important; }
+  body.editing .edit-banner { display: flex; }
 
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
-    }
+  .app-header {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(246, 248, 252, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(229, 234, 242, 0.9);
+  }
+  .header-inner {
+    max-width: 1160px; margin: 0 auto;
+    padding: 12px 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .logo-dot {
+    width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;
+    background: linear-gradient(135deg, #F97316, #4F46E5);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 800; font-size: 16px;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+  }
+  .brand-text h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+  .brand-text span { font-size: 11.5px; color: var(--muted); display: block; }
 
-    /* Subtle scrollbar */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  .top-nav {
+    display: flex; align-items: center; gap: 4px;
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 4px; border-radius: 14px;
+  }
+  .nav-btn {
+    padding: 7px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
+    color: var(--text-2); transition: all 0.16s ease;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .nav-btn:hover { color: var(--text); background: var(--surface-2); }
+  .nav-btn.active { background: var(--text); color: #fff; }
 
-    /* Smooth view transition */
-    @keyframes fadeLift {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .view-enter {
-      animation: fadeLift 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
+  .header-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+  .pill-btn {
+    padding: 7px 12px; border-radius: 11px; font-size: 12.5px; font-weight: 700;
+    background: var(--surface); border: 1px solid var(--border); color: var(--text-2);
+    display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s ease;
+  }
+  .pill-btn:hover { border-color: #CBD5E1; color: var(--text); }
+  .pill-btn.active-edit {
+    background: var(--coral); border-color: var(--coral); color: #fff;
+    box-shadow: 0 3px 10px rgba(249, 115, 22, 0.28);
+  }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 11px;
+    background: var(--surface); border: 1px solid var(--border); color: var(--text-2);
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: all 0.15s ease;
+  }
+  .icon-btn:hover { border-color: #CBD5E1; color: var(--text); }
+  .sync-pill {
+    font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 999px;
+    background: var(--emerald-soft); color: #047857; border: 1px solid #A7F3D0;
+  }
 
-    /* Check pop animation */
-    @keyframes checkPop {
-      0% { transform: scale(1); }
-      35% { transform: scale(0.84); }
-      70% { transform: scale(1.16); }
-      100% { transform: scale(1); }
-    }
-    .check-pop {
-      animation: checkPop 0.25s ease-out;
-    }
+  .edit-banner {
+    display: none; max-width: 1160px; margin: 12px auto 0; padding: 0 18px;
+  }
+  .edit-banner-inner {
+    width: 100%; background: var(--coral-soft); border: 1px solid #FDBA74;
+    color: #9A3412; border-radius: 12px; padding: 9px 14px;
+    font-size: 12.5px; font-weight: 600;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
 
-    /* Custom range slider for Short-Term Goals */
-    input[type="range"].goal-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 6px;
-      border-radius: 999px;
-      background: #E2E8F0;
-      outline: none;
-    }
-    input[type="range"].goal-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #4F46E5;
-      border: 3px solid #FFFFFF;
-      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.4);
-      cursor: pointer;
-      transition: transform 0.12s ease;
-    }
-    input[type="range"].goal-slider::-webkit-slider-thumb:hover {
-      transform: scale(1.14);
-    }
-    input[type="range"].goal-slider::-moz-range-thumb {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #4F46E5;
-      border: 3px solid #FFFFFF;
-      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.4);
-      cursor: pointer;
-    }
+  .main { max-width: 1160px; margin: 0 auto; padding: 18px 18px 42px; }
+  .grid-2 { display: grid; grid-template-columns: 1.12fr 1fr; gap: 18px; align-items: start; }
+  .stack { display: flex; flex-direction: column; gap: 18px; }
 
-    #confettiCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      pointer-events: none;
-      z-index: 80;
-    }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
+  }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .card-title-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card-title { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+  .card-sub { font-size: 12px; color: var(--muted); }
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+    background: var(--surface-2); color: var(--text-2);
+  }
+  .badge.cap-ok { background: var(--primary-soft); color: var(--primary); }
+  .badge.cap-full { background: var(--amber-soft); color: #B45309; }
+  .badge.done { background: var(--emerald-soft); color: #047857; }
+  .badge.high { background: var(--rose-soft); color: #B91C1C; }
+  .badge.medium { background: var(--amber-soft); color: #B45309; }
+  .badge.low { background: var(--surface-2); color: var(--text-2); }
+  .badge.carry { background: var(--amber-soft); color: #B45309; }
+  .badge.goal-link { background: var(--primary-soft); color: var(--primary); }
 
-    .safe-pb {
-      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
-    }
-  </style>
+  .btn-sm {
+    padding: 6px 11px; border-radius: 10px; font-size: 12px; font-weight: 700;
+    background: var(--surface-2); color: var(--text); border: 1px solid transparent;
+    display: inline-flex; align-items: center; gap: 4px; transition: all 0.14s ease;
+  }
+  .btn-sm:hover { background: #E2E8F0; }
+  .btn-primary {
+    padding: 8px 14px; border-radius: 11px; font-size: 12.5px; font-weight: 700;
+    background: var(--primary); color: #fff;
+    display: inline-flex; align-items: center; gap: 5px; transition: opacity 0.14s ease;
+  }
+  .btn-primary:hover { opacity: 0.92; }
+  .btn-coral { background: var(--coral); color: #fff; }
+  .btn-danger { background: var(--rose-soft); color: #B91C1C; }
+  .btn-danger:hover { background: #FEE2E2; }
+  .mini-act {
+    width: 28px; height: 28px; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 13px; color: var(--text-2); background: var(--surface-2);
+    transition: all 0.12s ease;
+  }
+  .mini-act:hover { background: #E2E8F0; color: var(--text); }
+  .mini-act.del { background: var(--rose-soft); color: #B91C1C; }
+  .mini-act.del:hover { background: #FEE2E2; }
+  .mini-text-act {
+    padding: 4px 8px; border-radius: 8px; font-size: 11px; font-weight: 700;
+    background: var(--surface-2); color: var(--text-2);
+    display: inline-flex; align-items: center; gap: 3px;
+  }
+  .mini-text-act:hover { background: #E2E8F0; color: var(--text); }
+
+  /* Score ring card */
+  .score-card {
+    display: flex; align-items: center; gap: 16px;
+    background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFF 100%);
+  }
+  .ring-wrap { position: relative; width: 76px; height: 76px; flex-shrink: 0; }
+  .ring-wrap svg { transform: rotate(-90deg); width: 76px; height: 76px; }
+  .ring-val {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 17px; font-weight: 800; color: var(--text);
+  }
+  .score-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; flex: 1; }
+  .stat-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; }
+  .stat-box b { font-size: 16px; display: block; line-height: 1.2; }
+  .stat-box span { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+  /* Anchor lines */
+  .anchor-card {
+    background: linear-gradient(135deg, #FFF7ED 0%, #FFFFFF 65%, #EEF2FF 100%);
+    border-color: #FED7AA;
+  }
+  .anchor-text { font-size: 15px; font-weight: 700; line-height: 1.45; color: var(--text); min-height: 24px; }
+  .anchor-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; gap: 8px; flex-wrap: wrap; }
+
+  /* Quick add inline */
+  .quick-add {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px;
+    background: var(--bg); padding: 10px; border-radius: 13px; border: 1px solid var(--border);
+  }
+  .input, .select, .textarea {
+    background: var(--surface); border: 1px solid #CBD5E1; border-radius: 10px;
+    padding: 8px 11px; font-size: 13px; outline: none; transition: border 0.14s ease;
+  }
+  .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,70,229,0.12); }
+  .quick-add .input { flex: 1; min-width: 150px; }
+
+  /* Items */
+  .list { display: flex; flex-direction: column; gap: 9px; }
+  .item-row {
+    display: flex; align-items: flex-start; gap: 11px;
+    padding: 12px; border-radius: 14px;
+    background: var(--bg); border: 1px solid var(--border);
+    transition: border-color 0.14s ease, background 0.14s ease;
+  }
+  .item-row:hover { border-color: #CBD5E1; }
+  .item-row.is-done { background: #F8FAFC; opacity: 0.78; }
+  .item-row.is-done .item-title { text-decoration: line-through; color: var(--muted); }
+
+  .check-btn {
+    width: 24px; height: 24px; border-radius: 8px; flex-shrink: 0; margin-top: 1px;
+    border: 2px solid #CBD5E1; background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    color: transparent; transition: all 0.15s ease;
+  }
+  .check-btn:hover { border-color: var(--emerald); }
+  .check-btn.checked { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+
+  .item-body { flex: 1; min-width: 0; }
+  .item-title { font-size: 13.8px; font-weight: 600; line-height: 1.35; word-break: break-word; }
+  .item-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .item-acts { display: flex; align-items: center; gap: 4px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+
+  /* Habits */
+  .habit-row {
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 12px; border-radius: 14px; background: var(--bg); border: 1px solid var(--border);
+  }
+  .habit-top { display: flex; align-items: center; gap: 10px; }
+  .habit-name { font-size: 14px; font-weight: 700; flex: 1; min-width: 0; word-break: break-word; }
+  .habit-row.is-done .habit-name { color: #047857; }
+  .streak-pill {
+    font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+    background: var(--coral-soft); color: #C2410C; white-space: nowrap;
+  }
+  .dots-wrap { display: flex; align-items: center; gap: 6px; padding-left: 34px; flex-wrap: wrap; }
+  .dot-btn {
+    width: 26px; height: 22px; border-radius: 7px; font-size: 10px; font-weight: 700;
+    background: #E2E8F0; color: #64748B;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: all 0.12s ease;
+  }
+  .dot-btn.on { background: var(--emerald); color: #fff; }
+  .dot-btn.today { outline: 2px solid var(--primary); outline-offset: 1px; }
+  .best-label { font-size: 11px; color: var(--muted); margin-left: auto; font-weight: 600; }
+
+  /* Filters */
+  .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+  .filter-chip {
+    padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    background: var(--surface-2); color: var(--text-2); border: 1px solid transparent;
+  }
+  .filter-chip.active { background: var(--text); color: #fff; }
+
+  /* Goals */
+  .goal-card {
+    padding: 14px; border-radius: 14px; background: var(--bg); border: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .goal-card.lt { background: linear-gradient(135deg, #EEF2FF 0%, #FFFFFF 100%); border-color: #C7D2FE; }
+  .goal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .goal-title { font-size: 14px; font-weight: 700; line-height: 1.35; }
+  .progress-track { height: 8px; border-radius: 999px; background: #E2E8F0; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #4F46E5, #10B981); transition: width 0.2s ease; }
+  .goal-slider { width: 100%; accent-color: var(--primary); cursor: pointer; }
+  .goal-foot { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: var(--text-2); font-weight: 600; }
+
+  /* Skill tree */
+  .skill-cat-title { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-2); margin: 12px 0 8px; }
+  .skill-cat-title:first-child { margin-top: 0; }
+  .skill-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 10px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border);
+  }
+  .skill-info { flex: 1; min-width: 0; }
+  .skill-name { font-size: 13.5px; font-weight: 600; }
+  .skill-link { font-size: 11.5px; color: var(--primary); text-decoration: none; font-weight: 600; }
+  .skill-link:hover { text-decoration: underline; }
+  .status-chip {
+    padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap;
+  }
+  .status-chip.to-learn { background: var(--surface-2); color: var(--text-2); }
+  .status-chip.learning { background: var(--amber-soft); color: #B45309; }
+  .status-chip.done { background: var(--emerald-soft); color: #047857; }
+
+  /* History table */
+  .log-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border);
+  }
+  .log-date { font-size: 13px; font-weight: 700; min-width: 96px; }
+  .log-bar { flex: 1; height: 8px; border-radius: 999px; background: #E2E8F0; overflow: hidden; }
+  .log-bar > div { height: 100%; background: var(--emerald); border-radius: 999px; }
+  .log-meta { font-size: 12px; color: var(--text-2); font-weight: 600; white-space: nowrap; }
+
+  .empty {
+    text-align: center; padding: 24px 14px; color: var(--muted); font-size: 13px;
+    border: 1px dashed #CBD5E1; border-radius: 14px; background: rgba(255,255,255,0.6);
+  }
+
+  /* Bottom mobile nav */
+  .bottom-nav {
+    display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+  }
+  .bottom-nav button {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 6px 4px; border-radius: 10px; font-size: 11px; font-weight: 700; color: var(--muted);
+  }
+  .bottom-nav button.active { color: var(--primary); background: var(--primary-soft); }
+
+  /* Modal */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 80;
+    background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(4px);
+    align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 500px; max-height: 88vh; overflow-y: auto;
+    background: var(--surface); border-radius: 20px; padding: 20px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+  }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; }
+  .modal-head h3 { font-size: 16px; font-weight: 800; }
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+  .field label { font-size: 12px; font-weight: 700; color: var(--text-2); }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .modal-tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+  .modal-tab {
+    padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: var(--surface-2); color: var(--text-2);
+  }
+  .modal-tab.active { background: var(--text); color: #fff; }
+  .manage-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 10px; border-radius: 11px; background: var(--bg); border: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+  .manage-row .title { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; word-break: break-word; }
+
+  /* Toast */
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
+    background: #0F172A; color: #fff; padding: 10px 16px; border-radius: 12px;
+    font-size: 13px; font-weight: 600; z-index: 100;
+    display: flex; align-items: center; gap: 12px; opacity: 0; pointer-events: none;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.25); transition: all 0.2s ease;
+    max-width: calc(100vw - 32px);
+  }
+  .toast.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+  .toast button { color: #FDBA74; font-weight: 800; font-size: 12.5px; }
+
+  #confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 120; }
+
+  @media (max-width: 899px) {
+    .top-nav { display: none; }
+    .sync-pill { display: none; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .main { padding: 14px 12px 96px; }
+    .bottom-nav { display: grid; grid-template-columns: repeat(4, 1fr); }
+    .toast { bottom: 78px; }
+    .header-inner { padding: 10px 12px; }
+    .dots-wrap { padding-left: 0; }
+    .score-stats { gap: 6px; }
+  }
+  @media (max-width: 480px) {
+    .brand-text span { display: none; }
+    .hide-xs { display: none; }
+  }
+</style>
 </head>
-<body class="min-h-screen flex flex-col bg-canvas text-ink">
+<body>
+<canvas id="confettiCanvas"></canvas>
 
-  <!-- Global Confetti Canvas -->
-  <canvas id="confettiCanvas"></canvas>
-
-  <!-- Toast Stack -->
-  <div id="toastStack" class="fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto md:w-96 z-50 pointer-events-none flex flex-col gap-2"></div>
-
-  <!-- ==================== DESKTOP / MOBILE TOP NAVIGATION BAR ==================== -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-borderSubtle">
-    <div class="max-w-[1180px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <!-- Brand + Live Sync Pill -->
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-indigoMain text-white flex items-center justify-center shadow-sm shrink-0">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h1 class="text-[17px] font-extrabold tracking-tight text-ink truncate">Mudit Tracker</h1>
-            <span id="syncStatusPill" class="inline-flex items-center gap-1.5 text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-muted border border-borderSubtle shrink-0">
-              <span id="syncStatusDot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-              <span id="syncStatusText">Local Only</span>
-            </span>
-          </div>
-          <p class="hidden sm:block text-[11px] font-medium text-muted leading-none mt-0.5">Personal Focus &amp; Growth OS</p>
-        </div>
-      </div>
-
-      <!-- Desktop Center Nav (Hidden on Mobile) -->
-      <nav class="hidden md:flex items-center gap-1 bg-canvas p-1 rounded-xl border border-borderSubtle">
-        <button id="deskNav-today" onclick="switchTab('today')" class="px-4 py-1.5 rounded-lg text-xs font-bold transition bg-white text-indigoMain shadow-sm">
-          Today
-        </button>
-        <button id="deskNav-noted" onclick="switchTab('noted')" class="px-4 py-1.5 rounded-lg text-xs font-bold transition text-muted hover:text-ink flex items-center gap-1.5">
-          <span>Noted</span>
-          <span id="deskNotedBadge" class="text-[10px] font-extrabold px-1.5 py-0.2 rounded-full bg-amberSoft text-amberMain border border-amber-200 tabular-nums">2</span>
-        </button>
-        <button id="deskNav-goals" onclick="switchTab('goals')" class="px-4 py-1.5 rounded-lg text-xs font-bold transition text-muted hover:text-ink">
-          Goals &amp; Skills
-        </button>
-      </nav>
-
-      <!-- Right Header Actions -->
-      <div class="flex items-center gap-2 shrink-0">
-        <button onclick="openNewDayModal()" title="New Day / Reset"
-          class="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-amberSoft hover:bg-amber-100 border border-amber-200 text-amberMain text-xs font-bold transition active:scale-95">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-          </svg>
-          <span>New Day</span>
-        </button>
-
-        <!-- More / Tools Menu Button -->
-        <button onclick="openToolsModal()" aria-label="More tools and settings"
-          class="w-10 h-10 rounded-xl bg-surface hover:bg-slate-50 border border-borderSubtle text-slate-700 flex items-center justify-center transition active:scale-95">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-        </button>
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="logo-dot">M</div>
+      <div class="brand-text">
+        <h1>Mudit Tracker</h1>
+        <span id="todayDateLabel"></span>
       </div>
     </div>
-  </header>
 
-  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
-  <main class="flex-1 w-full max-w-[1180px] mx-auto px-4 sm:px-6 py-5 sm:py-7 pb-24 md:pb-10">
+    <nav class="top-nav" aria-label="Primary">
+      <button class="nav-btn active" data-tab="today">Today</button>
+      <button class="nav-btn" data-tab="noted">Noted</button>
+      <button class="nav-btn" data-tab="goals">Goals &amp; Skills</button>
+      <button class="nav-btn" data-tab="log">Log</button>
+    </nav>
 
-    <!-- ==================== VIEW 1: TODAY (30-SECOND CHECK-IN) ==================== -->
-    <section id="view-today" class="space-y-6 view-enter">
-
-      <!-- Top Greeting & Rotating Remember Line Banner -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        <!-- Greeting + Completion Ring Card -->
-        <div class="lg:col-span-5 bg-surface border border-borderSubtle rounded-2xl p-5 shadow-card flex items-center justify-between gap-4">
-          <div class="min-w-0">
-            <p id="greetingDate" class="text-xs font-semibold text-muted tabular-nums">Friday, Jan 1, 2027</p>
-            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-ink mt-1">Good morning, Mudit</h2>
-            <p id="greetingSummary" class="text-xs text-muted mt-1.5 tabular-nums">0 of 7 completed today</p>
-            <button onclick="openNewDayModal()" class="sm:hidden mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amberSoft border border-amber-200 text-amberMain text-[11px] font-bold">
-              New Day Reset
-            </button>
-          </div>
-
-          <!-- Animated Daily Completion SVG Ring -->
-          <div class="relative w-20 h-20 flex items-center justify-center shrink-0">
-            <svg class="w-20 h-20 -rotate-90" viewBox="0 0 36 36">
-              <path class="text-slate-100" stroke="currentColor" stroke-width="3.6" fill="none"
-                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-              <path id="dailyRingArc" class="text-emeraldMain transition-all duration-500 ease-out" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" fill="none"
-                stroke-dasharray="0, 100"
-                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-            </svg>
-            <div class="absolute flex flex-col items-center">
-              <span id="dailyRingPct" class="text-sm font-extrabold text-ink tabular-nums">0%</span>
-              <span class="text-[9px] font-bold uppercase tracking-wider text-muted">Done</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Rotating Remember / Anchor Line Spotlight Card -->
-        <div class="lg:col-span-7 bg-amberSoft border border-amber-200/80 rounded-2xl p-5 shadow-card flex flex-col justify-between gap-3">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="w-7 h-7 rounded-lg bg-white text-amberMain shadow-sm flex items-center justify-center">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-              </span>
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800">Remember / Anchor Line</span>
-              <span id="anchorCounter" class="text-[11px] font-bold text-amber-700/80 tabular-nums">1 / 3</span>
-            </div>
-
-            <div class="flex items-center gap-1">
-              <button onclick="prevAnchorLine()" aria-label="Previous reminder" class="w-8 h-8 rounded-lg bg-white hover:bg-amber-100 border border-amber-200 text-amber-800 flex items-center justify-center transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-              </button>
-              <button onclick="nextAnchorLine()" aria-label="Next reminder" class="w-8 h-8 rounded-lg bg-white hover:bg-amber-100 border border-amber-200 text-amber-800 flex items-center justify-center transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-              </button>
-              <button onclick="openRememberModal()" class="h-8 px-2.5 rounded-lg bg-white hover:bg-amber-100 border border-amber-200 text-amber-800 text-[11px] font-bold transition">
-                + Add Line
-              </button>
-            </div>
-          </div>
-
-          <p id="anchorSpotlightText" class="text-base sm:text-lg font-bold text-slate-900 leading-snug">
-            “Solve before you pitch.”
-          </p>
-        </div>
-      </div>
-
-      <!-- Spacious 2-Column Dashboard Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-
-        <!-- LEFT COLUMN: Top 3–4 Priorities -->
-        <div class="bg-surface border border-borderSubtle rounded-2xl p-5 shadow-card space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-2">
-                <h3 class="text-base font-extrabold text-ink">Top 3–4 Priorities</h3>
-                <span id="activeCapBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigoSoft text-indigoMain border border-indigo-200/70 tabular-nums">2 / 4 active</span>
-              </div>
-              <p class="text-xs text-muted mt-0.5">Hard-capped at 4 active tasks to protect focus.</p>
-            </div>
-          </div>
-
-          <!-- Inline + Add Priority Form -->
-          <form onsubmit="handleInlinePrioritySubmit(event)" class="bg-canvas border border-borderSubtle rounded-xl p-3 space-y-2.5">
-            <input id="inlinePrioTitle" type="text" placeholder="Add a priority for today..."
-              class="w-full min-h-[44px] px-3.5 rounded-xl bg-white border border-borderSubtle focus:border-indigoMain focus:outline-none text-sm font-medium text-ink placeholder-slate-400" />
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-              <select id="inlinePrioTag" class="sm:col-span-4 min-h-[42px] px-3 rounded-xl bg-white border border-borderSubtle text-xs font-semibold text-ink focus:outline-none focus:border-indigoMain">
-                <option value="Skill">Skill</option>
-                <option value="Career">Career</option>
-                <option value="Startup">Startup</option>
-                <option value="Personal">Personal</option>
-              </select>
-              <select id="inlinePrioGoal" class="sm:col-span-5 min-h-[42px] px-3 rounded-xl bg-white border border-borderSubtle text-xs font-semibold text-ink focus:outline-none focus:border-indigoMain"></select>
-              <button type="submit" class="sm:col-span-3 min-h-[42px] rounded-xl bg-indigoMain hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
-                + Add
-              </button>
-            </div>
-          </form>
-
-          <!-- Priorities List -->
-          <div id="todayTasksList" class="space-y-2.5"></div>
-        </div>
-
-        <!-- RIGHT COLUMN: Everyday Same Tasks (Habits) -->
-        <div class="bg-surface border border-borderSubtle rounded-2xl p-5 shadow-card space-y-4">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <h3 class="text-base font-extrabold text-ink">Everyday Same Tasks</h3>
-              <p class="text-xs text-muted mt-0.5">Tap any past dot to fix a streak day.</p>
-            </div>
-            <button onclick="openAddHabitModal()" class="h-9 px-3 rounded-xl bg-emeraldSoft hover:bg-emerald-100 border border-emerald-200 text-emeraldMain text-xs font-bold transition active:scale-95 shrink-0">
-              + Add Habit
-            </button>
-          </div>
-
-          <!-- Compact Habit Progress Bar -->
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between text-[11px] font-bold">
-              <span class="text-muted">Daily Habit Progress</span>
-              <span id="habitProgressLabel" class="text-emeraldMain tabular-nums">0 / 5 (0%)</span>
-            </div>
-            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-              <div id="habitProgressBar" class="h-full rounded-full bg-emeraldMain transition-all duration-300" style="width: 0%"></div>
-            </div>
-          </div>
-
-          <!-- Habits List -->
-          <div id="habitsList" class="space-y-2.5"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== VIEW 2: NOTED (PENDING / SOMEDAY BACKLOG) ==================== -->
-    <section id="view-noted" class="hidden space-y-5 view-enter">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-ink">Noted &amp; Pending Backlog</h2>
-          <p class="text-xs sm:text-sm text-muted mt-1">Important ideas, explorations, and someday tasks. Promote any card to Today in one tap when focus opens up.</p>
-        </div>
-        <span id="notedCountSummary" class="text-xs font-bold px-3 py-1 rounded-full bg-amberSoft text-amberMain border border-amber-200 self-start sm:self-auto tabular-nums">2 items</span>
-      </div>
-
-      <!-- Inline + Add Note / Task Bar -->
-      <form onsubmit="handleInlineNotedSubmit(event)" class="bg-surface border border-borderSubtle rounded-2xl p-4 shadow-card grid grid-cols-1 md:grid-cols-12 gap-2.5">
-        <input id="notedInputTitle" type="text" placeholder="Write an idea or pending task to explore later..."
-          class="md:col-span-6 min-h-[44px] px-3.5 rounded-xl bg-canvas border border-borderSubtle focus:border-indigoMain focus:bg-white focus:outline-none text-sm font-medium text-ink placeholder-slate-400" />
-        <select id="notedInputTag" class="md:col-span-2 min-h-[44px] px-3 rounded-xl bg-canvas border border-borderSubtle text-xs font-semibold text-ink focus:outline-none focus:border-indigoMain">
-          <option value="Startup">Startup</option>
-          <option value="Skill">Skill</option>
-          <option value="Career">Career</option>
-          <option value="Personal">Personal</option>
-        </select>
-        <select id="notedInputPriority" class="md:col-span-2 min-h-[44px] px-3 rounded-xl bg-canvas border border-borderSubtle text-xs font-semibold text-ink focus:outline-none focus:border-indigoMain">
-          <option value="High">High Priority</option>
-          <option value="Medium" selected>Medium Priority</option>
-          <option value="Low">Low Priority</option>
-        </select>
-        <button type="submit" class="md:col-span-2 min-h-[44px] rounded-xl bg-indigoMain hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
-          + Add Note / Task
-        </button>
-      </form>
-
-      <!-- Filter Chips + Search Bar -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div id="notedFilterBar" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
-        <div class="relative w-full sm:w-64">
-          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-          <input id="notedSearchInput" type="text" placeholder="Search noted tasks..." oninput="renderNoted()"
-            class="w-full min-h-[40px] pl-9 pr-3 rounded-xl bg-surface border border-borderSubtle focus:border-indigoMain focus:outline-none text-xs font-medium text-ink" />
-        </div>
-      </div>
-
-      <!-- Noted Cards Grid -->
-      <div id="notedGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-    </section>
-
-    <!-- ==================== VIEW 3: GOALS & SKILLS ==================== -->
-    <section id="view-goals" class="hidden space-y-8 view-enter">
-      <!-- Top Section: Goals -->
-      <div class="space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-ink">Goals &amp; Horizon</h2>
-            <p class="text-xs sm:text-sm text-muted mt-1">Slide any Short-Term Goal to auto-update its linked Long-Term Goal in real time.</p>
-          </div>
-          <button onclick="openGoalModal()" class="self-start sm:self-auto min-h-[42px] px-4 rounded-xl bg-indigoMain hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
-            + Add Goal
-          </button>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <!-- Long-Term Goals -->
-          <div class="lg:col-span-5 space-y-3">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-indigoMain">Long-Term Goals (1–5 Years)</h3>
-            <div id="longTermGoalsList" class="space-y-3"></div>
-          </div>
-
-          <!-- Short-Term Goals -->
-          <div class="lg:col-span-7 space-y-3">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Short-Term Goals (30–90 Days)</h3>
-            <div id="shortTermGoalsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Bottom Section: Skill Tree -->
-      <div class="bg-surface border border-borderSubtle rounded-2xl p-5 shadow-card space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h3 class="text-lg font-extrabold text-ink">Skill Tree</h3>
-            <p class="text-xs text-muted mt-0.5">Track progress and attach Proof of Work links for every skill.</p>
-          </div>
-          <button onclick="openAddSkillModal()" class="self-start sm:self-auto min-h-[40px] px-3.5 rounded-xl bg-emeraldSoft hover:bg-emerald-100 border border-emerald-200 text-emeraldMain text-xs font-bold transition active:scale-95">
-            + Add Skill
-          </button>
-        </div>
-
-        <!-- Skill Category Filter Pills -->
-        <div id="skillFilterPills" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
-
-        <!-- Categorized Skills Container -->
-        <div id="skillsContainer" class="space-y-6"></div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- ==================== MOBILE FIXED BOTTOM NAV BAR ==================== -->
-  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-borderSubtle px-3 pt-1.5 safe-pb">
-    <div class="grid grid-cols-3 gap-1">
-      <button id="mobNav-today" onclick="switchTab('today')" class="min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-indigoMain bg-indigoSoft transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-        </svg>
-        <span class="text-[11px] font-bold">Today</span>
+    <div class="header-actions">
+      <button class="sync-pill" data-action="open-backup" title="Saved locally in this browser">Local</button>
+      <button class="pill-btn" id="editToggleBtn" data-action="toggle-edit" title="Show Edit, Reorder, and Delete buttons everywhere">
+        <span id="editToggleLabel">Edit</span>
       </button>
-
-      <button id="mobNav-noted" onclick="switchTab('noted')" class="relative min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-muted hover:text-ink transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-        </svg>
-        <span class="text-[11px] font-bold">Noted</span>
-        <span id="mobNotedBadge" class="absolute top-1 right-6 text-[9.5px] font-extrabold px-1.5 rounded-full bg-amberMain text-white tabular-nums">2</span>
-      </button>
-
-      <button id="mobNav-goals" onclick="switchTab('goals')" class="min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-muted hover:text-ink transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-        </svg>
-        <span class="text-[11px] font-bold">Goals</span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- ==================== MODAL: 4/4 CAP SMART SWAP ==================== -->
-  <div id="swapModal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4" onclick="closeModal('swapModal')">
-    <div class="w-full max-w-md bg-white rounded-2xl p-5 shadow-elevated space-y-4 border border-borderSubtle" onclick="event.stopPropagation()">
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-roseSoft text-roseMain border border-rose-200">4 / 4 Active Cap Reached</span>
-          <h3 class="text-base font-extrabold text-ink mt-1.5">Swap a task or save to Noted</h3>
-          <p id="swapIncomingLabel" class="text-xs text-muted mt-0.5"></p>
-        </div>
-        <button onclick="closeModal('swapModal')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-
-      <div id="swapCandidatesContainer" class="space-y-2 max-h-60 overflow-y-auto"></div>
-
-      <div class="flex gap-2 pt-1">
-        <button onclick="closeModal('swapModal')" class="flex-1 min-h-[42px] rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Cancel</button>
-        <button id="swapSaveNotedBtn" onclick="saveSwapIncomingToNoted()" class="flex-1 min-h-[42px] rounded-xl bg-amberMain hover:bg-amber-700 text-xs font-bold text-white">Save to Noted Instead</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL: ADD HABIT ==================== -->
-  <div id="habitModal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4" onclick="closeModal('habitModal')">
-    <div class="w-full max-w-sm bg-white rounded-2xl p-5 shadow-elevated space-y-3.5 border border-borderSubtle" onclick="event.stopPropagation()">
-      <h3 class="text-base font-extrabold text-ink">Add Daily Habit</h3>
-      <input id="newHabitNameInput" type="text" placeholder="e.g., Read 20 pages" class="w-full min-h-[44px] px-3.5 rounded-xl bg-canvas border border-borderSubtle focus:border-emeraldMain focus:bg-white focus:outline-none text-sm font-medium" onkeydown="if(event.key==='Enter') saveNewHabit()" />
-      <div class="flex gap-2">
-        <button onclick="closeModal('habitModal')" class="flex-1 min-h-[42px] rounded-xl bg-slate-100 text-xs font-bold text-slate-700">Cancel</button>
-        <button onclick="saveNewHabit()" class="flex-1 min-h-[42px] rounded-xl bg-emeraldMain hover:bg-emerald-700 text-xs font-bold text-white">Add Habit</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL: ADD GOAL ==================== -->
-  <div id="goalModal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4" onclick="closeModal('goalModal')">
-    <div class="w-full max-w-md bg-white rounded-2xl p-5 shadow-elevated space-y-3.5 border border-borderSubtle" onclick="event.stopPropagation()">
-      <h3 class="text-base font-extrabold text-ink">Add Goal</h3>
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" id="goalHorizST" onclick="setGoalHorizonDraft('Short-Term')" class="min-h-[42px] rounded-xl bg-indigoSoft border-2 border-indigoMain text-xs font-bold text-indigoMain">Short-Term</button>
-        <button type="button" id="goalHorizLT" onclick="setGoalHorizonDraft('Long-Term')" class="min-h-[42px] rounded-xl bg-canvas border border-borderSubtle text-xs font-bold text-muted">Long-Term</button>
-      </div>
-      <input id="goalTitleInput" type="text" placeholder="Goal title..." class="w-full min-h-[44px] px-3.5 rounded-xl bg-canvas border border-borderSubtle focus:border-indigoMain focus:bg-white focus:outline-none text-sm font-medium" />
-      <div id="goalParentRow">
-        <label class="block text-[11px] font-bold uppercase tracking-wider text-muted mb-1">Parent Long-Term Goal</label>
-        <select id="goalParentSelect" class="w-full min-h-[42px] px-3 rounded-xl bg-canvas border border-borderSubtle text-xs font-semibold text-ink"></select>
-      </div>
-      <div>
-        <label class="block text-[11px] font-bold uppercase tracking-wider text-muted mb-1">Target Date</label>
-        <input id="goalDateInput" type="date" value="2027-06-30" class="w-full min-h-[42px] px-3 rounded-xl bg-canvas border border-borderSubtle text-xs font-semibold text-ink" />
-      </div>
-      <div class="flex gap-2 pt-1">
-        <button onclick="closeModal('goalModal')" class="flex-1 min-h-[42px] rounded-xl bg-slate-100 text-xs font-bold text-slate-700">Cancel</button>
-        <button onclick="saveNewGoal()" class="flex-1 min-h-[42px] rounded-xl bg-indigoMain hover:bg-indigo-700 text-xs font-bold text-white">Create Goal</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL: ADD SKILL ==================== -->
-  <div id="skillModal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4" onclick="closeModal('skillModal')">
-    <div class="w-full max-w-md bg-white rounded-2xl p-5 shadow-elevated space-y-3.5 border border-borderSubtle" onclick="event.stopPropagation()">
-      <h3 class="text-base font-extrabold text-ink">Add Skill</h3>
-      <input id="skillNameInput" type="text" placeholder="Skill name (e.g., Data Visualization)" class="w-full min-h-[44px] px-3.5 rounded-xl bg-canvas border border-borderSubtle focus:border-indigoMain focus:bg-white focus:outline-none text-sm font-medium" />
-      <select id="skillCategoryInput" class="w-full min-h-[42px] px-3 rounded-xl bg-canvas border border-borderSubtle text-xs font-semibold text-ink">
-        <option value="Hard / Technical">Hard / Technical</option>
-        <option value="Business & Domain">Business &amp; Domain</option>
-        <option value="Soft / Leverage">Soft / Leverage</option>
-      </select>
-      <input id="skillProofInput" type="url" placeholder="Optional Proof of Work URL (https://...)" class="w-full min-h-[42px] px-3.5 rounded-xl bg-canvas border border-borderSubtle focus:border-indigoMain focus:bg-white focus:outline-none text-xs font-medium" />
-      <div class="flex gap-2 pt-1">
-        <button onclick="closeModal('skillModal')" class="flex-1 min-h-[42px] rounded-xl bg-slate-100 text-xs font-bold text-slate-700">Cancel</button>
-        <button onclick="saveNewSkill()" class="flex-1 min-h-[42px] rounded-xl bg-emeraldMain hover:bg-emerald-700 text-xs font-bold text-white">Add Skill</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL: MANAGE REMEMBER LINES ==================== -->
-  <div id="rememberModal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4" onclick="closeModal('rememberModal')">
-    <div class="w-full max-w-md bg-white rounded-2xl p-5 shadow-elevated space-y-3.5 border border-borderSubtle max-h-[85vh] flex flex-col" onclick="event.stopPropagation()">
-      <div class="flex items-center justify-between shrink-0">
-        <h3 class="text-base font-extrabold text-ink">Manage Remember Lines</h3>
-        <button onclick="closeModal('rememberModal')" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <div class="flex gap-2 shrink-0">
-        <input id="rememberInput" type="text" placeholder="Add a grounding rule or reminder..." class="flex-1 min-h-[42px] px-3.5 rounded-xl bg-canvas border border-borderSubtle focus:border-amberMain focus:bg-white focus:outline-none text-xs font-medium" onkeydown="if(event.key==='Enter') addRememberLine()" />
-        <button onclick="addRememberLine()" class="px-4 min-h-[42px] rounded-xl bg-amberMain hover:bg-amber-700 text-white text-xs font-bold">Add</button>
-      </div>
-      <div id="rememberList" class="flex-1 overflow-y-auto space-y-2"></div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL: NEW DAY / RESET ==================== -->
-  <div id="newDayModal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4" onclick="closeModal('newDayModal')">
-    <div class="w-full max-w-sm bg-white rounded-2xl p-5 shadow-elevated space-y-4 border border-borderSubtle" onclick="event.stopPropagation()">
-      <div class="w-11 h-11 rounded-2xl bg-amberSoft text-amberMain flex items-center justify-center">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-        </svg>
-      </div>
-      <div>
-        <h3 class="text-base font-extrabold text-ink">Start New Day / Reset?</h3>
-        <p class="text-xs text-muted mt-1 leading-relaxed">
-          Archives today into <strong>Daily History Log</strong>, rolls every habit's 7-day dot strip forward and resets checkboxes (keeping streaks for checked habits), clears Done priorities, and flags unfinished tasks as <strong>Carry-Over</strong>.
-        </p>
-      </div>
-      <div class="flex gap-2">
-        <button onclick="closeModal('newDayModal')" class="flex-1 min-h-[42px] rounded-xl bg-slate-100 text-xs font-bold text-slate-700">Cancel</button>
-        <button onclick="executeNewDayReset()" class="flex-1 min-h-[42px] rounded-xl bg-indigoMain hover:bg-indigo-700 text-xs font-bold text-white">Start New Day</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL: MORE / TOOLS ==================== -->
-  <div id="toolsModal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4" onclick="closeModal('toolsModal')">
-    <div class="w-full max-w-md bg-white rounded-2xl p-5 shadow-elevated space-y-3 border border-borderSubtle max-h-[85vh] overflow-y-auto" onclick="event.stopPropagation()">
-      <div class="flex items-center justify-between pb-1">
-        <h3 class="text-base font-extrabold text-ink">Tools &amp; Backup</h3>
-        <button onclick="closeModal('toolsModal')" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-
-      <button onclick="closeModal('toolsModal'); openHistoryModal();" class="w-full min-h-[46px] px-4 rounded-xl bg-canvas hover:bg-indigoSoft border border-borderSubtle flex items-center justify-between text-xs font-bold text-ink transition">
-        <span>Daily History Log</span>
-        <span id="toolsHistoryCount" class="text-indigoMain tabular-nums">0 days</span>
-      </button>
-
-      <button onclick="closeModal('toolsModal'); openRememberModal();" class="w-full min-h-[46px] px-4 rounded-xl bg-canvas hover:bg-amberSoft border border-borderSubtle flex items-center justify-between text-xs font-bold text-ink transition">
-        <span>Manage Remember Lines</span>
-        <span id="toolsRememberCount" class="text-amberMain tabular-nums">3 lines</span>
-      </button>
-
-      <button onclick="exportBackupJson()" class="w-full min-h-[46px] px-4 rounded-xl bg-canvas hover:bg-emeraldSoft border border-borderSubtle flex items-center justify-between text-xs font-bold text-ink transition">
-        <span>Export JSON Backup</span>
-        <span class="text-emeraldMain">Download</span>
-      </button>
-
-      <label class="w-full min-h-[46px] px-4 rounded-xl bg-canvas hover:bg-indigoSoft border border-borderSubtle flex items-center justify-between text-xs font-bold text-ink cursor-pointer transition">
-        <span>Import JSON Backup</span>
-        <span class="text-indigoMain">Choose File</span>
-        <input type="file" accept=".json,application/json" class="hidden" onchange="importBackupJson(event)" />
-      </label>
-
-      <button onclick="openResetConfirmModal()" class="w-full min-h-[46px] px-4 rounded-xl bg-roseSoft hover:bg-rose-100 border border-rose-200 flex items-center justify-between text-xs font-bold text-roseMain transition">
-        <span>Reset Demo Data</span>
-        <span>Restore Defaults</span>
+      <button class="pill-btn hide-xs" data-action="new-day" title="Archive today and reset habits">New Day</button>
+      <button class="icon-btn" data-action="open-manage" title="Manage Habits, Lines, Tags &amp; Backup" aria-label="Manage">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </button>
     </div>
   </div>
+</header>
 
-  <!-- ==================== MODAL: DAILY HISTORY LOG ==================== -->
-  <div id="historyModal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4" onclick="closeModal('historyModal')">
-    <div class="w-full max-w-lg bg-white rounded-2xl p-5 shadow-elevated space-y-4 border border-borderSubtle max-h-[85vh] flex flex-col" onclick="event.stopPropagation()">
-      <div class="flex items-center justify-between shrink-0">
-        <h3 class="text-base font-extrabold text-ink">Daily History Log</h3>
-        <button onclick="closeModal('historyModal')" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <div id="historyList" class="flex-1 overflow-y-auto space-y-2"></div>
-    </div>
+<div class="edit-banner">
+  <div class="edit-banner-inner">
+    <span>Edit mode is ON: reorder, rename, or remove any task, habit, line, goal, or skill.</span>
+    <button class="btn-sm" data-action="toggle-edit">Done</button>
   </div>
+</div>
 
-  <!-- ==================== MODAL: CONFIRM RESET DEMO DATA ==================== -->
-  <div id="resetConfirmModal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4" onclick="closeModal('resetConfirmModal')">
-    <div class="w-full max-w-sm bg-white rounded-2xl p-5 shadow-elevated space-y-4 border border-borderSubtle" onclick="event.stopPropagation()">
-      <h3 class="text-base font-extrabold text-ink">Reset all demo data?</h3>
-      <p class="text-xs text-muted leading-relaxed">This will replace your current tasks, habits, notes, goals, and skills with the initial starter seed data.</p>
-      <div class="flex gap-2">
-        <button onclick="closeModal('resetConfirmModal')" class="flex-1 min-h-[42px] rounded-xl bg-slate-100 text-xs font-bold text-slate-700">Cancel</button>
-        <button onclick="confirmResetDemoData()" class="flex-1 min-h-[42px] rounded-xl bg-roseMain hover:bg-rose-700 text-xs font-bold text-white">Reset Data</button>
-      </div>
-    </div>
-  </div>
+<main class="main" id="app"></main>
 
-  <!-- ==================== APP SCRIPT (WITH FIRESTORE + LOCAL FALLBACK) ==================== -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+<nav class="bottom-nav" aria-label="Mobile Navigation">
+  <button class="active" data-tab="today"><span>Today</span></button>
+  <button data-tab="noted"><span>Noted</span></button>
+  <button data-tab="goals"><span>Goals</span></button>
+  <button data-tab="log"><span>Log</span></button>
+</nav>
 
-    // ==================== CONSTANTS & SEED STATE ====================
-    const LOCAL_KEY = 'mudit_tracker_site_v1';
-    const SKILL_CATEGORIES = ['Hard / Technical', 'Business & Domain', 'Soft / Leverage'];
-    const STATUS_CYCLE = ['To Learn', 'In Progress', 'Done'];
-    const PRIORITY_ORDER = { High: 0, Medium: 1, Low: 2 };
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal-box" id="modalBox"></div>
+</div>
 
-    function getSeedData() {
-      return {
-        currentDate: '2027-01-01',
-        activeTab: 'today',
-        notedFilter: 'All',
-        skillFilter: 'All',
-        rememberIndex: 0,
-        todayTasks: [
-          { id: 'T-001', title: 'Finish SQL joins practice', tag: 'Skill', status: 'Todo', parentGoalId: 'G-ST-001', carryOver: false },
-          { id: 'T-002', title: 'Push Mudit Tracker setup to GitHub', tag: 'Skill', status: 'Todo', parentGoalId: 'G-ST-002', carryOver: false }
-        ],
-        dailyHabits: [
-          { id: 'H-001', name: 'Brush 2x', done: false, currentStreak: 0, bestStreak: 0, days: [false, false, false, false, false, false, false] },
-          { id: 'H-002', name: 'Skincare', done: false, currentStreak: 0, bestStreak: 0, days: [false, false, false, false, false, false, false] },
-          { id: 'H-003', name: 'Meditate', done: false, currentStreak: 0, bestStreak: 0, days: [false, false, false, false, false, false, false] },
-          { id: 'H-004', name: 'Gym', done: false, currentStreak: 0, bestStreak: 0, days: [false, false, false, false, false, false, false] },
-          { id: 'H-005', name: 'No Junk', done: false, currentStreak: 0, bestStreak: 0, days: [false, false, false, false, false, false, false] }
-        ],
-        notedTasks: [
-          { id: 'N-001', title: 'Research tech vs non-tech founder breakdowns', tag: 'Startup', priority: 'Medium', created: '2027-01-01' },
-          { id: 'N-002', title: 'Plan GTM and product management learning sprint', tag: 'Skill', priority: 'Low', created: '2027-01-01' }
-        ],
-        goals: [
-          { id: 'G-LT-001', title: 'Build strong PM, GTM, and AI builder profile', horizon: 'Long-Term', parentId: '', progress: 25, target: '2027-12-31' },
-          { id: 'G-ST-001', title: 'Complete Python, SQL, and GitHub foundations', horizon: 'Short-Term', parentId: 'G-LT-001', progress: 20, target: '2027-03-31' },
-          { id: 'G-ST-002', title: 'Ship live AI and GTM proof-of-work projects', horizon: 'Short-Term', parentId: 'G-LT-001', progress: 30, target: '2027-03-31' }
-        ],
-        skills: [
-          { id: 'S-01', name: 'GitHub', category: 'Hard / Technical', status: 'To Learn', proofUrl: '' },
-          { id: 'S-02', name: 'Python', category: 'Hard / Technical', status: 'To Learn', proofUrl: '' },
-          { id: 'S-03', name: 'SQL', category: 'Hard / Technical', status: 'In Progress', proofUrl: '' },
-          { id: 'S-04', name: 'AI Workflows', category: 'Hard / Technical', status: 'In Progress', proofUrl: '' },
-          { id: 'S-05', name: 'Product Management', category: 'Business & Domain', status: 'To Learn', proofUrl: '' },
-          { id: 'S-06', name: 'GTM', category: 'Business & Domain', status: 'In Progress', proofUrl: '' },
-          { id: 'S-07', name: 'Growth Marketing', category: 'Business & Domain', status: 'To Learn', proofUrl: '' },
-          { id: 'S-08', name: 'Cold Writing', category: 'Soft / Leverage', status: 'To Learn', proofUrl: '' },
-          { id: 'S-09', name: 'Storytelling & Pitching', category: 'Soft / Leverage', status: 'To Learn', proofUrl: '' },
-          { id: 'S-10', name: 'First-Principles Thinking', category: 'Soft / Leverage', status: 'To Learn', proofUrl: '' }
-        ],
-        rememberLines: [
-          'Solve before you pitch.',
-          "Don't confuse motion with progress.",
-          'Max 4 priorities today — protect focus.'
-        ],
-        dailyLog: []
-      };
-    }
+<div class="toast" id="toast">
+  <span id="toastMsg"></span>
+  <button id="toastUndoBtn" style="display:none" data-action="undo">Undo</button>
+</div>
 
-    // ==================== STATE & PERSISTENCE ====================
-    let state = loadLocalState() || getSeedData();
-    let undoStack = null;
-    let pendingSwapIncoming = null; // { title, tag, parentGoalId, sourceNotedId }
-    let goalHorizonDraft = 'Short-Term';
+<script>
+(() => {
+  const STORAGE_KEY = 'mudit_tracker_site_v1';
+  const MAX_TODAY = 4;
 
-    // Firebase state
-    let db = null;
-    let docRef = null;
-    let isRemoteSynced = false;
-    let ignoreNextSnapshot = false;
-    let confettiParticles = [];
-    let confettiRunning = false;
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
 
-    function loadLocalState() {
-      try {
-        const raw = localStorage.getItem(LOCAL_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.todayTasks) && Array.isArray(parsed.dailyHabits)) {
-          return parsed;
-        }
-      } catch (err) {
-        console.warn('Local load error:', err);
-      }
-      return null;
-    }
+  const uid = (p) => p + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
 
-    function saveLocalState() {
-      try {
-        localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
-      } catch (err) {
-        console.warn('Local save error:', err);
+  const todayISO = () => {
+    const d = new Date();
+    const off = d.getTimezoneOffset();
+    return new Date(d.getTime() - off * 60000).toISOString().slice(0, 10);
+  };
+
+  const formatDateNice = (iso) => {
+    if (!iso) return '';
+    const d = new Date(iso + 'T12:00:00');
+    if (isNaN(d)) return iso;
+    return d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+  };
+
+  const safeUrl = (u) => {
+    if (!u) return '';
+    const t = String(u).trim();
+    if (/^https?:\/\//i.test(t)) return t;
+    return '';
+  };
+
+  const dayLabels = () => {
+    const letters = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    const out = [];
+    const now = new Date();
+    for (let i = 6; i >= 0; i--) {
+      if (i === 0) out.push('T');
+      else {
+        const d = new Date(now);
+        d.setDate(now.getDate() - i);
+        out.push(letters[d.getDay()]);
       }
     }
+    return out;
+  };
 
-    function setSyncPill(synced) {
-      isRemoteSynced = synced;
-      const pill = document.getElementById('syncStatusPill');
-      const dot = document.getElementById('syncStatusDot');
-      const text = document.getElementById('syncStatusText');
-      if (synced) {
-        pill.className = 'inline-flex items-center gap-1.5 text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-emeraldSoft text-emeraldMain border border-emerald-200 shrink-0';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-emeraldMain';
-        text.textContent = 'Synced';
-      } else {
-        pill.className = 'inline-flex items-center gap-1.5 text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-muted border border-borderSubtle shrink-0';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-400';
-        text.textContent = 'Local Only';
-      }
+  const calcStreaks = (days, storedBest) => {
+    const arr = Array.isArray(days) ? days.slice(-7) : [false,false,false,false,false,false,false];
+    while (arr.length < 7) arr.unshift(false);
+    let current = 0;
+    const startIdx = arr[6] ? 6 : 5;
+    for (let i = startIdx; i >= 0; i--) {
+      if (arr[i]) current++;
+      else break;
     }
-
-    async function persistState() {
-      saveLocalState();
-      if (docRef && isRemoteSynced) {
-        try {
-          ignoreNextSnapshot = true;
-          await setDoc(docRef, { payload: JSON.stringify(state), updatedAt: Date.now() });
-        } catch (err) {
-          console.warn('Firestore write failed, staying local:', err);
-          setSyncPill(false);
-        } finally {
-          setTimeout(() => { ignoreNextSnapshot = false; }, 250);
-        }
-      }
+    let maxRun = 0, run = 0;
+    for (const v of arr) {
+      if (v) { run++; if (run > maxRun) maxRun = run; }
+      else run = 0;
     }
+    const best = Math.max(Number(storedBest) || 0, current, maxRun);
+    return { current, best, days: arr };
+  };
 
-    async function initCloudSync() {
-      try {
-        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-          setSyncPill(false);
-          return;
-        }
-        const config = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'mudit-tracker-site';
-        const app = initializeApp(config);
-        const auth = getAuth(app);
-        db = getFirestore(app);
+  const starterData = () => ({
+    currentDate: todayISO(),
+    lineIndex: 0,
+    tags: ['Career', 'Skill', 'Startup', 'Personal'],
+    rememberLines: [
+      { id: 'L-1', text: 'Solve before you pitch. Show proof of work, not just opinions.' },
+      { id: 'L-2', text: 'Finish your top 4 before opening new tabs or chasing shiny ideas.' },
+      { id: 'L-3', text: 'Consistency beats intensity: a 30-second daily check-in keeps momentum alive.' }
+    ],
+    todayTasks: [
+      { id: 'T-001', title: 'Finish SQL joins practice', status: 'Todo', tag: 'Skill', parentGoalId: 'G-ST-001', date: todayISO(), carryOver: false },
+      { id: 'T-002', title: 'Push Mudit Tracker setup to GitHub', status: 'Todo', tag: 'Skill', parentGoalId: 'G-ST-002', date: todayISO(), carryOver: false }
+    ],
+    habits: [
+      { id: 'H-001', name: 'Brush 2x', days: [false,false,false,false,false,false,false], currentStreak: 0, bestStreak: 0 },
+      { id: 'H-002', name: 'Skincare', days: [false,false,false,false,false,false,false], currentStreak: 0, bestStreak: 0 },
+      { id: 'H-003', name: 'Meditate', days: [false,false,false,false,false,false,false], currentStreak: 0, bestStreak: 0 },
+      { id: 'H-004', name: 'Gym', days: [false,false,false,false,false,false,false], currentStreak: 0, bestStreak: 0 },
+      { id: 'H-005', name: 'No Junk', days: [false,false,false,false,false,false,false], currentStreak: 0, bestStreak: 0 }
+    ],
+    notedTasks: [
+      { id: 'N-001', title: 'Research tech vs non-tech founder breakdowns', tag: 'Startup', priority: 'Medium', createdDate: todayISO() },
+      { id: 'N-002', title: 'Plan GTM and product management learning sprint', tag: 'Skill', priority: 'Low', createdDate: todayISO() }
+    ],
+    goals: [
+      { id: 'G-LT-001', title: 'Build strong PM, GTM, and AI builder profile', horizon: 'Long-Term', parentGoalId: '', progress: 25, targetDate: '2027-12-31' },
+      { id: 'G-ST-001', title: 'Complete Python, SQL, and GitHub foundations', horizon: 'Short-Term', parentGoalId: 'G-LT-001', progress: 20, targetDate: '2027-03-31' },
+      { id: 'G-ST-002', title: 'Ship live AI and GTM proof-of-work projects', horizon: 'Short-Term', parentGoalId: 'G-LT-001', progress: 30, targetDate: '2027-03-31' }
+    ],
+    skills: [
+      { id: 'S-1', name: 'GitHub & Version Control', category: 'Hard / Technical', status: 'Learning', proofUrl: 'https://github.com/muditag2323-droid' },
+      { id: 'S-2', name: 'Python Automation', category: 'Hard / Technical', status: 'To Learn', proofUrl: '' },
+      { id: 'S-3', name: 'SQL Analytics', category: 'Hard / Technical', status: 'Learning', proofUrl: '' },
+      { id: 'S-4', name: 'AI Workflows & APIs', category: 'Hard / Technical', status: 'Learning', proofUrl: '' },
+      { id: 'S-5', name: 'Product Management', category: 'Business / Domain', status: 'Learning', proofUrl: '' },
+      { id: 'S-6', name: 'GTM & Distribution', category: 'Business / Domain', status: 'Learning', proofUrl: '' },
+      { id: 'S-7', name: 'Storytelling & Pitching', category: 'Soft / Leverage', status: 'Learning', proofUrl: '' }
+    ],
+    dailyLog: []
+  });
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
+  const blankData = () => ({
+    currentDate: todayISO(),
+    lineIndex: 0,
+    tags: ['Career', 'Skill', 'Startup', 'Personal'],
+    rememberLines: [],
+    todayTasks: [],
+    habits: [],
+    notedTasks: [],
+    goals: [],
+    skills: [],
+    dailyLog: []
+  });
 
-        const user = auth.currentUser;
-        if (!user) {
-          setSyncPill(false);
-          return;
-        }
+  function normalize(raw) {
+    if (!raw || typeof raw !== 'object') return starterData();
+    const out = blankData();
+    out.currentDate = raw.currentDate || todayISO();
+    out.lineIndex = Number(raw.lineIndex) || 0;
+    out.tags = Array.isArray(raw.tags) && raw.tags.length ? raw.tags.map(String) : ['Career', 'Skill', 'Startup', 'Personal'];
 
-        docRef = doc(db, 'artifacts', appId, 'users', user.uid, 'tracker', 'main');
-        const snap = await getDoc(docRef);
-        if (snap.exists() && snap.data()?.payload) {
-          state = JSON.parse(snap.data().payload);
-          saveLocalState();
-          renderAll();
-        } else {
-          await setDoc(docRef, { payload: JSON.stringify(state), updatedAt: Date.now() });
-        }
+    out.rememberLines = Array.isArray(raw.rememberLines)
+      ? raw.rememberLines.map((l) => typeof l === 'string' ? { id: uid('L'), text: l } : { id: l.id || uid('L'), text: String(l.text || '') }).filter((l) => l.text.trim())
+      : starterData().rememberLines;
 
-        setSyncPill(true);
+    out.todayTasks = Array.isArray(raw.todayTasks)
+      ? raw.todayTasks.map((t) => ({
+          id: t.id || t.Task_ID || uid('T'),
+          title: String(t.title || t.Title || '').trim(),
+          status: (t.status || t.Status) === 'Done' ? 'Done' : 'Todo',
+          tag: String(t.tag || t.Tag || out.tags[0]),
+          parentGoalId: String(t.parentGoalId || t.Parent_Goal_ID || ''),
+          date: t.date || t.Date || todayISO(),
+          carryOver: Boolean(t.carryOver || (t.status || t.Status) === 'Carry-Over')
+        })).filter((t) => t.title)
+      : [];
 
-        onSnapshot(
-          docRef,
-          (snapshot) => {
-            if (ignoreNextSnapshot) return;
-            if (snapshot.exists() && snapshot.data()?.payload) {
-              const incoming = JSON.parse(snapshot.data().payload);
-              state = incoming;
-              saveLocalState();
-              renderAll();
-            }
-          },
-          (error) => {
-            console.warn('Snapshot listener error:', error);
-            setSyncPill(false);
-          }
-        );
-      } catch (err) {
-        console.warn('Cloud sync unavailable, using localStorage:', err);
-        setSyncPill(false);
-      }
-    }
+    out.habits = Array.isArray(raw.habits)
+      ? raw.habits.map((h) => {
+          let days = Array.isArray(h.days) ? h.days.map(Boolean)
+            : Array.isArray(h.history) ? h.history.map(Boolean)
+            : [false,false,false,false,false,false, Boolean(h.doneToday || h.Done_Today)];
+          const st = calcStreaks(days, h.bestStreak || h.Best_Streak || 0);
+          return {
+            id: h.id || h.Habit_ID || uid('H'),
+            name: String(h.name || h.Habit_Name || '').trim(),
+            days: st.days,
+            currentStreak: st.current,
+            bestStreak: st.best
+          };
+        }).filter((h) => h.name)
+      : [];
 
-    // ==================== UNDO & HELPERS ====================
-    function captureUndo() {
-      undoStack = JSON.stringify(state);
-    }
+    out.notedTasks = Array.isArray(raw.notedTasks)
+      ? raw.notedTasks.map((n) => ({
+          id: n.id || n.Note_ID || uid('N'),
+          title: String(n.title || n.Title || '').trim(),
+          tag: String(n.tag || n.Tag || out.tags[0]),
+          priority: ['High','Medium','Low'].includes(n.priority || n.Priority) ? (n.priority || n.Priority) : 'Medium',
+          createdDate: n.createdDate || n.Created_Date || todayISO()
+        })).filter((n) => n.title)
+      : [];
 
-    window.undoAction = function () {
-      if (!undoStack) return;
-      state = JSON.parse(undoStack);
-      undoStack = null;
-      persistState();
-      renderAll();
-      showToast('Undid last change', 'slate', false);
-    };
+    out.goals = Array.isArray(raw.goals)
+      ? raw.goals.map((g) => ({
+          id: g.id || g.Goal_ID || uid('G'),
+          title: String(g.title || g.Title || '').trim(),
+          horizon: (g.horizon || g.Horizon) === 'Long-Term' ? 'Long-Term' : 'Short-Term',
+          parentGoalId: String(g.parentGoalId || g.Parent_Goal_ID || ''),
+          progress: Math.max(0, Math.min(100, Number(g.progress ?? g.Progress_Pct ?? 0))),
+          targetDate: g.targetDate || g.Target_Date || ''
+        })).filter((g) => g.title)
+      : [];
 
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, ch => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      })[ch]);
-    }
+    out.skills = Array.isArray(raw.skills)
+      ? raw.skills.map((s) => ({
+          id: s.id || uid('S'),
+          name: String(s.name || '').trim(),
+          category: ['Hard / Technical', 'Business / Domain', 'Soft / Leverage'].includes(s.category) ? s.category : 'Hard / Technical',
+          status: ['To Learn', 'Learning', 'Done'].includes(s.status) ? s.status : 'To Learn',
+          proofUrl: String(s.proofUrl || '')
+        })).filter((s) => s.name)
+      : starterData().skills;
 
-    function sanitizeUrl(url) {
-      const trimmed = (url || '').trim();
-      if (!trimmed) return '';
-      return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
-    }
+    out.dailyLog = Array.isArray(raw.dailyLog)
+      ? raw.dailyLog.map((d) => ({
+          date: d.date || d.Date || todayISO(),
+          habitsDone: Number(d.habitsDone ?? d.Habits_Done_Count ?? 0),
+          totalHabits: Number(d.totalHabits ?? d.Total_Habits ?? 0),
+          tasksDone: Number(d.tasksDone ?? d.Top_Tasks_Done ?? 0),
+          pct: Number(d.pct ?? d.Completion_Pct ?? 0)
+        }))
+      : [];
 
-    function formatDateNice(iso) {
-      const parts = iso.split('-').map(Number);
-      if (parts.length !== 3) return iso;
-      const d = new Date(parts[0], parts[1] - 1, parts[2]);
-      return d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
-    }
+    recalcLongTermGoals(out);
+    if (out.rememberLines.length && out.lineIndex >= out.rememberLines.length) out.lineIndex = 0;
+    return out;
+  }
 
-    function makeId(prefix) {
-      return `${prefix}-${Date.now().toString(36).slice(-4)}${Math.floor(Math.random() * 90 + 10)}`;
-    }
-
-    function activeTodayCount() {
-      return state.todayTasks.filter(t => t.status === 'Todo').length;
-    }
-
-    // ==================== NAVIGATION ====================
-    window.switchTab = function (tab) {
-      state.activeTab = tab;
-      ['today', 'noted', 'goals'].forEach(key => {
-        document.getElementById(`view-${key}`).classList.toggle('hidden', key !== tab);
-
-        const deskBtn = document.getElementById(`deskNav-${key}`);
-        if (deskBtn) {
-          deskBtn.className = key === tab
-            ? 'px-4 py-1.5 rounded-lg text-xs font-bold transition bg-white text-indigoMain shadow-sm flex items-center gap-1.5'
-            : 'px-4 py-1.5 rounded-lg text-xs font-bold transition text-muted hover:text-ink flex items-center gap-1.5';
-        }
-
-        const mobBtn = document.getElementById(`mobNav-${key}`);
-        if (mobBtn) {
-          mobBtn.className = key === tab
-            ? 'relative min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-indigoMain bg-indigoSoft transition'
-            : 'relative min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-muted hover:text-ink transition';
-        }
-      });
-      saveLocalState();
-    };
-
-    // ==================== RENDER ORCHESTRATOR ====================
-    function renderAll() {
-      renderHeaderAndGreeting();
-      renderTodayPriorities();
-      renderHabits();
-      renderNoted();
-      renderGoals();
-      renderSkills();
-      updateBadges();
-    }
-
-    function updateBadges() {
-      const nCount = state.notedTasks.length;
-      const dBadge = document.getElementById('deskNotedBadge');
-      const mBadge = document.getElementById('mobNotedBadge');
-      if (dBadge) { dBadge.textContent = nCount; dBadge.classList.toggle('hidden', nCount === 0); }
-      if (mBadge) { mBadge.textContent = nCount; mBadge.classList.toggle('hidden', nCount === 0); }
-
-      const hCount = document.getElementById('toolsHistoryCount');
-      const rCount = document.getElementById('toolsRememberCount');
-      if (hCount) hCount.textContent = `${state.dailyLog.length} day${state.dailyLog.length === 1 ? '' : 's'}`;
-      if (rCount) rCount.textContent = `${state.rememberLines.length} line${state.rememberLines.length === 1 ? '' : 's'}`;
-    }
-
-    function renderHeaderAndGreeting() {
-      document.getElementById('greetingDate').textContent = formatDateNice(state.currentDate);
-
-      const total = state.todayTasks.length + state.dailyHabits.length;
-      const done = state.todayTasks.filter(t => t.status === 'Done').length + state.dailyHabits.filter(h => h.done).length;
-      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
-
-      document.getElementById('greetingSummary').textContent = `${done} of ${total} completed today`;
-      document.getElementById('dailyRingArc').setAttribute('stroke-dasharray', `${pct}, 100`);
-      document.getElementById('dailyRingPct').textContent = `${pct}%`;
-
-      if (state.rememberLines.length > 0) {
-        const idx = state.rememberIndex % state.rememberLines.length;
-        document.getElementById('anchorSpotlightText').textContent = `“${state.rememberLines[idx]}”`;
-        document.getElementById('anchorCounter').textContent = `${idx + 1} / ${state.rememberLines.length}`;
-      } else {
-        document.getElementById('anchorSpotlightText').textContent = 'Add a short rule to stay grounded.';
-        document.getElementById('anchorCounter').textContent = '0 / 0';
-      }
-    }
-
-    function tagClasses(tag) {
-      if (tag === 'Skill') return 'bg-indigoSoft text-indigoMain border-indigo-200';
-      if (tag === 'Career') return 'bg-emeraldSoft text-emeraldMain border-emerald-200';
-      if (tag === 'Startup') return 'bg-amberSoft text-amberMain border-amber-200';
-      return 'bg-roseSoft text-roseMain border-rose-200';
-    }
-
-    // ==================== TODAY: PRIORITIES ====================
-    function renderTodayPriorities() {
-      const active = activeTodayCount();
-      const capBadge = document.getElementById('activeCapBadge');
-      capBadge.textContent = `${active} / 4 active`;
-      capBadge.className = active >= 4
-        ? 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-roseSoft text-roseMain border border-rose-200 tabular-nums'
-        : 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigoSoft text-indigoMain border border-indigo-200/70 tabular-nums';
-
-      // Populate inline goal dropdown
-      const goalSel = document.getElementById('inlinePrioGoal');
-      const shortGoals = state.goals.filter(g => g.horizon === 'Short-Term');
-      goalSel.innerHTML = `<option value="">No linked goal</option>` +
-        shortGoals.map(g => `<option value="${g.id}">${escapeHtml(g.title)}</option>`).join('');
-
-      const list = document.getElementById('todayTasksList');
-      if (state.todayTasks.length === 0) {
-        list.innerHTML = `<div class="p-6 rounded-xl bg-canvas border border-dashed border-slate-300 text-center text-xs text-muted">No priorities yet today. Add up to 4 above.</div>`;
-        return;
-      }
-
-      list.innerHTML = state.todayTasks.map(t => {
-        const isDone = t.status === 'Done';
-        const linked = state.goals.find(g => g.id === t.parentGoalId);
-        return `
-          <div class="flex items-start gap-3 p-3.5 rounded-xl bg-surface border border-borderSubtle hover:border-indigo-200 transition ${isDone ? 'opacity-75' : ''}">
-            <button onclick="togglePriority('${t.id}')" aria-label="Toggle priority"
-              class="mt-0.5 shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center transition ${isDone ? 'bg-emeraldMain border-emeraldMain text-white check-pop' : 'border-slate-300 hover:border-emeraldMain bg-white'}">
-              ${isDone ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
-            </button>
-            <div class="flex-1 min-w-0">
-              <p class="text-sm font-semibold leading-snug ${isDone ? 'line-through text-slate-400' : 'text-ink'}">${escapeHtml(t.title)}</p>
-              <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${tagClasses(t.tag)}">${escapeHtml(t.tag)}</span>
-                ${t.carryOver && !isDone ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-roseSoft text-roseMain border border-rose-200">Carry-Over</span>` : ''}
-                ${linked ? `<span class="text-[10px] font-medium text-muted bg-slate-100 px-2 py-0.5 rounded-full truncate max-w-[200px]">↳ ${escapeHtml(linked.title)}</span>` : ''}
-              </div>
-            </div>
-            <div class="flex items-center gap-0.5 shrink-0">
-              <button onclick="moveTodayToNoted('${t.id}')" title="Move to Noted" aria-label="Move to Noted"
-                class="w-9 h-9 rounded-lg text-slate-400 hover:text-amberMain hover:bg-amberSoft flex items-center justify-center transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
-              </button>
-              <button onclick="deleteTodayTask('${t.id}')" title="Delete" aria-label="Delete task"
-                class="w-9 h-9 rounded-lg text-slate-400 hover:text-roseMain hover:bg-roseSoft flex items-center justify-center transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    window.handleInlinePrioritySubmit = function (e) {
-      e.preventDefault();
-      const input = document.getElementById('inlinePrioTitle');
-      const title = input.value.trim();
-      if (!title) return;
-      const tag = document.getElementById('inlinePrioTag').value;
-      const parentGoalId = document.getElementById('inlinePrioGoal').value;
-
-      if (activeTodayCount() >= 4) {
-        openSwapModal({ title, tag, parentGoalId, sourceNotedId: null });
-        return;
-      }
-
-      captureUndo();
-      state.todayTasks.push({ id: makeId('T'), title, tag, status: 'Todo', parentGoalId, carryOver: false });
-      input.value = '';
-      renderAll();
-      persistState();
-      showToast('Added to Today', 'indigo', true);
-    };
-
-    window.togglePriority = function (id) {
-      const t = state.todayTasks.find(x => x.id === id);
-      if (!t) return;
-      captureUndo();
-      t.status = t.status === 'Done' ? 'Todo' : 'Done';
-      renderAll();
-      persistState();
-
-      if (t.status === 'Done') {
-        const allDone = state.todayTasks.length > 0 && state.todayTasks.every(x => x.status === 'Done');
-        if (allDone) fireConfetti(65);
-        showToast(allDone ? 'All Today priorities done!' : 'Priority completed!', 'emerald', true);
-      }
-    };
-
-    window.moveTodayToNoted = function (id) {
-      const t = state.todayTasks.find(x => x.id === id);
-      if (!t) return;
-      captureUndo();
-      state.todayTasks = state.todayTasks.filter(x => x.id !== id);
-      state.notedTasks.unshift({
-        id: makeId('N'),
-        title: t.title,
-        tag: t.tag,
-        priority: 'Medium',
-        created: state.currentDate
-      });
-      renderAll();
-      persistState();
-      showToast('Moved to Noted backlog', 'amber', true);
-    };
-
-    window.deleteTodayTask = function (id) {
-      captureUndo();
-      state.todayTasks = state.todayTasks.filter(x => x.id !== id);
-      renderAll();
-      persistState();
-      showToast('Task deleted', 'slate', true);
-    };
-
-    // ==================== SWAP MODAL (4/4 CAP) ====================
-    function openSwapModal(incoming) {
-      pendingSwapIncoming = incoming;
-      document.getElementById('swapIncomingLabel').textContent = `Today already has 4 active tasks. What should we do with “${incoming.title}”?`;
-      const active = state.todayTasks.filter(t => t.status === 'Todo');
-      document.getElementById('swapCandidatesContainer').innerHTML = active.map(t => `
-        <button onclick="executeSwap('${t.id}')" class="w-full min-h-[46px] p-3 rounded-xl bg-canvas hover:bg-indigoSoft border border-borderSubtle hover:border-indigo-300 flex items-center justify-between gap-2 text-left transition">
-          <span class="text-xs font-semibold text-ink truncate">${escapeHtml(t.title)}</span>
-          <span class="shrink-0 text-[10.5px] font-bold text-indigoMain px-2 py-0.5 rounded-lg bg-white border border-indigo-200">Swap out</span>
-        </button>
-      `).join('');
-      document.getElementById('swapSaveNotedBtn').classList.toggle('hidden', !!incoming.sourceNotedId);
-      document.getElementById('swapModal').classList.remove('hidden');
-    }
-
-    window.executeSwap = function (outgoingId) {
-      const outgoing = state.todayTasks.find(t => t.id === outgoingId);
-      if (!outgoing || !pendingSwapIncoming) return;
-      captureUndo();
-
-      // Move old task to Noted
-      state.notedTasks.unshift({
-        id: makeId('N'),
-        title: outgoing.title,
-        tag: outgoing.tag,
-        priority: 'Medium',
-        created: state.currentDate
-      });
-      state.todayTasks = state.todayTasks.filter(t => t.id !== outgoingId);
-
-      // Add incoming task
-      state.todayTasks.push({
-        id: makeId('T'),
-        title: pendingSwapIncoming.title,
-        tag: pendingSwapIncoming.tag || 'Skill',
-        status: 'Todo',
-        parentGoalId: pendingSwapIncoming.parentGoalId || '',
-        carryOver: false
-      });
-
-      if (pendingSwapIncoming.sourceNotedId) {
-        state.notedTasks = state.notedTasks.filter(n => n.id !== pendingSwapIncoming.sourceNotedId);
-      } else {
-        document.getElementById('inlinePrioTitle').value = '';
-      }
-
-      pendingSwapIncoming = null;
-      closeModal('swapModal');
-      renderAll();
-      persistState();
-      switchTab('today');
-      showToast('Swapped! Old task saved to Noted', 'emerald', true);
-    };
-
-    window.saveSwapIncomingToNoted = function () {
-      if (!pendingSwapIncoming) return;
-      captureUndo();
-      state.notedTasks.unshift({
-        id: makeId('N'),
-        title: pendingSwapIncoming.title,
-        tag: pendingSwapIncoming.tag || 'Startup',
-        priority: 'High',
-        created: state.currentDate
-      });
-      document.getElementById('inlinePrioTitle').value = '';
-      pendingSwapIncoming = null;
-      closeModal('swapModal');
-      renderAll();
-      persistState();
-      showToast('Saved to Noted instead', 'amber', true);
-    };
-
-    // ==================== TODAY: EVERYDAY SAME TASKS (HABITS) ====================
-    function renderHabits() {
-      const doneCount = state.dailyHabits.filter(h => h.done).length;
-      const total = state.dailyHabits.length;
-      const pct = total === 0 ? 0 : Math.round((doneCount / total) * 100);
-      document.getElementById('habitProgressLabel').textContent = `${doneCount} / ${total} (${pct}%)`;
-      document.getElementById('habitProgressBar').style.width = `${pct}%`;
-
-      const list = document.getElementById('habitsList');
-      list.innerHTML = state.dailyHabits.map(h => {
-        const displayStreak = h.done ? h.currentStreak + 1 : h.currentStreak;
-        const days = h.days || [false, false, false, false, false, false, false];
-        const dots = days.map((val, idx) => {
-          const isTodayDot = idx === 6;
-          const active = isTodayDot ? h.done : val;
-          return `<button onclick="toggleHabitDot('${h.id}', ${idx})" title="${isTodayDot ? 'Today' : `Day ${idx + 1}`}"
-            class="w-3.5 h-3.5 rounded-full transition transform hover:scale-125 ${active ? 'bg-emeraldMain' : 'bg-slate-200 hover:bg-slate-300'} ${isTodayDot && active ? 'ring-2 ring-emerald-200' : ''}"></button>`;
-        }).join('');
-
-        return `
-          <div class="flex items-center justify-between gap-2.5 p-3 rounded-xl bg-surface border border-borderSubtle hover:border-emerald-200 transition">
-            <button onclick="toggleHabit('${h.id}')" class="flex-1 flex items-center gap-3 text-left min-w-0">
-              <span class="shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center transition ${h.done ? 'bg-emeraldMain border-emeraldMain text-white check-pop' : 'border-slate-300 bg-white'}">
-                ${h.done ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
-              </span>
-              <div class="min-w-0">
-                <p class="text-sm font-semibold truncate ${h.done ? 'line-through text-slate-400' : 'text-ink'}">${escapeHtml(h.name)}</p>
-                <p class="text-[10.5px] font-medium text-muted tabular-nums">${displayStreak}d streak • best ${Math.max(h.bestStreak, displayStreak)}d</p>
-              </div>
-            </button>
-            <div class="flex items-center gap-1 shrink-0">${dots}</div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    window.toggleHabit = function (id) {
-      const h = state.dailyHabits.find(x => x.id === id);
-      if (!h) return;
-      captureUndo();
-      h.done = !h.done;
-      if (!h.days) h.days = [false, false, false, false, false, false, false];
-      h.days[6] = h.done;
-      renderAll();
-      persistState();
-
-      if (h.done && state.dailyHabits.length > 0 && state.dailyHabits.every(x => x.done)) {
-        fireConfetti(70);
-        showToast('All daily habits done!', 'emerald', true);
-      }
-    };
-
-    window.toggleHabitDot = function (id, idx) {
-      const h = state.dailyHabits.find(x => x.id === id);
-      if (!h) return;
-      captureUndo();
-      if (!h.days) h.days = [false, false, false, false, false, false, false];
-      h.days[idx] = !h.days[idx];
-      if (idx === 6) h.done = h.days[6];
-      renderAll();
-      persistState();
-    };
-
-    window.openAddHabitModal = function () {
-      document.getElementById('newHabitNameInput').value = '';
-      document.getElementById('habitModal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('newHabitNameInput').focus(), 50);
-    };
-
-    window.saveNewHabit = function () {
-      const name = document.getElementById('newHabitNameInput').value.trim();
-      if (!name) return;
-      captureUndo();
-      state.dailyHabits.push({
-        id: makeId('H'),
-        name,
-        done: false,
-        currentStreak: 0,
-        bestStreak: 0,
-        days: [false, false, false, false, false, false, false]
-      });
-      closeModal('habitModal');
-      renderAll();
-      persistState();
-      showToast('Habit added', 'emerald', true);
-    };
-
-    // ==================== NOTED VIEW ====================
-    window.renderNoted = function () {
-      const filters = ['All', 'High', 'Startup', 'Skill', 'Career', 'Personal'];
-      document.getElementById('notedFilterBar').innerHTML = filters.map(f => {
-        const active = state.notedFilter === f;
-        return `<button onclick="setNotedFilter('${f}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${active ? 'bg-indigoMain text-white shadow-sm' : 'bg-white border border-borderSubtle text-muted hover:text-ink'}">${f === 'High' ? 'High Priority' : f}</button>`;
-      }).join('');
-
-      const q = (document.getElementById('notedSearchInput')?.value || '').trim().toLowerCase();
-      let items = [...state.notedTasks];
-      if (state.notedFilter === 'High') items = items.filter(n => n.priority === 'High');
-      else if (state.notedFilter !== 'All') items = items.filter(n => n.tag === state.notedFilter);
-      if (q) items = items.filter(n => n.title.toLowerCase().includes(q) || n.tag.toLowerCase().includes(q));
-      items.sort((a, b) => (PRIORITY_ORDER[a.priority] ?? 9) - (PRIORITY_ORDER[b.priority] ?? 9));
-
-      document.getElementById('notedCountSummary').textContent = `${state.notedTasks.length} item${state.notedTasks.length === 1 ? '' : 's'}`;
-
-      const grid = document.getElementById('notedGrid');
-      if (items.length === 0) {
-        grid.innerHTML = `<div class="col-span-full p-8 rounded-2xl bg-surface border border-dashed border-slate-300 text-center text-xs text-muted">No matching noted items. Add something above!</div>`;
-        return;
-      }
-
-      const prioStyle = {
-        High: 'bg-roseSoft text-roseMain border-rose-200',
-        Medium: 'bg-amberSoft text-amberMain border-amber-200',
-        Low: 'bg-slate-100 text-muted border-borderSubtle'
-      };
-
-      grid.innerHTML = items.map(n => `
-        <div class="bg-surface border border-borderSubtle rounded-2xl p-4 shadow-card flex flex-col justify-between gap-3 hover:border-indigo-200 transition">
-          <div>
-            <div class="flex items-start justify-between gap-2">
-              <h4 class="text-sm font-bold text-ink leading-snug">${escapeHtml(n.title)}</h4>
-              <button onclick="deleteNoted('${n.id}')" aria-label="Delete note" class="w-8 h-8 rounded-lg text-slate-400 hover:text-roseMain hover:bg-roseSoft flex items-center justify-center shrink-0 transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-              </button>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5 mt-2">
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${tagClasses(n.tag)}">${escapeHtml(n.tag)}</span>
-              <button onclick="cycleNotedPriority('${n.id}')" title="Click to change priority" class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${prioStyle[n.priority] || prioStyle.Low}">${escapeHtml(n.priority)}</button>
-              <span class="text-[10px] text-muted tabular-nums">${escapeHtml(n.created)}</span>
-            </div>
-          </div>
-
-          <button onclick="promoteNotedToToday('${n.id}')" class="w-full min-h-[40px] rounded-xl bg-indigoSoft hover:bg-indigoMain text-indigoMain hover:text-white border border-indigo-200 text-xs font-bold transition active:scale-[0.98]">
-            Move to Today
-          </button>
-        </div>
-      `).join('');
-    };
-
-    window.setNotedFilter = function (f) {
-      state.notedFilter = f;
-      renderNoted();
-    };
-
-    window.handleInlineNotedSubmit = function (e) {
-      e.preventDefault();
-      const input = document.getElementById('notedInputTitle');
-      const title = input.value.trim();
-      if (!title) return;
-      captureUndo();
-      state.notedTasks.unshift({
-        id: makeId('N'),
-        title,
-        tag: document.getElementById('notedInputTag').value,
-        priority: document.getElementById('notedInputPriority').value,
-        created: state.currentDate
-      });
-      input.value = '';
-      renderAll();
-      persistState();
-      showToast('Added to Noted backlog', 'amber', true);
-    };
-
-    window.cycleNotedPriority = function (id) {
-      const n = state.notedTasks.find(x => x.id === id);
-      if (!n) return;
-      const order = ['High', 'Medium', 'Low'];
-      n.priority = order[(order.indexOf(n.priority) + 1) % order.length];
-      renderNoted();
-      persistState();
-    };
-
-    window.deleteNoted = function (id) {
-      captureUndo();
-      state.notedTasks = state.notedTasks.filter(x => x.id !== id);
-      renderAll();
-      persistState();
-      showToast('Note deleted', 'slate', true);
-    };
-
-    window.promoteNotedToToday = function (id) {
-      const n = state.notedTasks.find(x => x.id === id);
-      if (!n) return;
-      if (activeTodayCount() >= 4) {
-        openSwapModal({ title: n.title, tag: n.tag, parentGoalId: '', sourceNotedId: n.id });
-        return;
-      }
-      captureUndo();
-      state.notedTasks = state.notedTasks.filter(x => x.id !== id);
-      state.todayTasks.push({ id: makeId('T'), title: n.title, tag: n.tag, status: 'Todo', parentGoalId: '', carryOver: false });
-      renderAll();
-      persistState();
-      switchTab('today');
-      showToast('Moved to Today!', 'emerald', true);
-    };
-
-    // ==================== GOALS & AUTO-SYNC ====================
-    function calcGoalProgress(goal) {
-      if (goal.horizon === 'Long-Term') {
-        const children = state.goals.filter(g => g.horizon === 'Short-Term' && g.parentId === goal.id);
-        if (children.length > 0) {
-          return Math.round(children.reduce((acc, c) => acc + Number(c.progress || 0), 0) / children.length);
+  function recalcLongTermGoals(d) {
+    for (const g of d.goals) {
+      if (g.horizon === 'Long-Term') {
+        const kids = d.goals.filter((k) => k.horizon === 'Short-Term' && k.parentGoalId === g.id);
+        if (kids.length) {
+          g.progress = Math.round(kids.reduce((a, b) => a + b.progress, 0) / kids.length);
         }
       }
-      return Number(goal.progress || 0);
     }
+  }
 
-    function renderGoals() {
-      const ltGoals = state.goals.filter(g => g.horizon === 'Long-Term');
-      const stGoals = state.goals.filter(g => g.horizon === 'Short-Term');
+  function loadState() {
+    try {
+      const s = localStorage.getItem(STORAGE_KEY);
+      if (s) return normalize(JSON.parse(s));
+    } catch (e) {}
+    return starterData();
+  }
 
-      document.getElementById('longTermGoalsList').innerHTML = ltGoals.map(g => {
-        const children = stGoals.filter(s => s.parentId === g.id);
-        const pct = calcGoalProgress(g);
-        return `
-          <div class="bg-surface border border-indigo-200/80 rounded-2xl p-5 shadow-card space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <h4 class="text-sm font-extrabold text-ink leading-snug">${escapeHtml(g.title)}</h4>
-              <span class="shrink-0 text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-indigoSoft text-indigoMain tabular-nums">${escapeHtml(g.target)}</span>
-            </div>
-            <div>
-              <div class="flex justify-between text-[11px] font-bold mb-1">
-                <span class="text-muted">${children.length} linked short-term goal${children.length === 1 ? '' : 's'}</span>
-                <span id="ltPct-${g.id}" class="text-indigoMain tabular-nums">${pct}%</span>
-              </div>
-              <div class="w-full h-2.5 rounded-full bg-indigo-100/80 overflow-hidden">
-                <div id="ltBar-${g.id}" class="h-full rounded-full bg-indigoMain transition-all duration-200" style="width: ${pct}%"></div>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
+  let state = loadState();
+  let activeTab = 'today';
+  let editMode = false;
+  let notedFilterTag = 'All';
+  let notedFilterPri = 'All';
+  let notedSearch = '';
+  let manageSubTab = 'habits';
+  let undoSnapshot = null;
+  let toastTimer = null;
 
-      document.getElementById('shortTermGoalsList').innerHTML = stGoals.map(g => {
-        const parent = ltGoals.find(l => l.id === g.parentId);
-        return `
-          <div class="bg-surface border border-borderSubtle rounded-2xl p-4 shadow-card space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <h4 class="text-[13.5px] font-bold text-ink leading-snug">${escapeHtml(g.title)}</h4>
-                <p class="text-[10.5px] text-muted mt-1 tabular-nums">Target: ${escapeHtml(g.target)} ${parent ? `• ↳ ${escapeHtml(parent.title)}` : ''}</p>
-              </div>
-              <span id="stPct-${g.id}" class="shrink-0 text-xs font-extrabold text-emeraldMain tabular-nums">${g.progress}%</span>
-            </div>
-            <input type="range" min="0" max="100" value="${g.progress}" class="goal-slider" oninput="slideShortTermGoal('${g.id}', this.value)" onchange="persistState()" />
-          </div>
-        `;
-      }).join('');
-    }
+  function save() {
+    recalcLongTermGoals(state);
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
 
-    window.slideShortTermGoal = function (id, val) {
-      const g = state.goals.find(x => x.id === id);
-      if (!g) return;
-      g.progress = parseInt(val, 10);
-      const stEl = document.getElementById(`stPct-${id}`);
-      if (stEl) stEl.textContent = `${g.progress}%`;
+  function pushUndo(msg) {
+    undoSnapshot = JSON.stringify(state);
+    showToast(msg, true);
+  }
 
-      if (g.parentId) {
-        const parent = state.goals.find(x => x.id === g.parentId);
-        if (parent) {
-          const avg = calcGoalProgress(parent);
-          const pEl = document.getElementById(`ltPct-${parent.id}`);
-          const bEl = document.getElementById(`ltBar-${parent.id}`);
-          if (pEl) pEl.textContent = `${avg}%`;
-          if (bEl) bEl.style.width = `${avg}%`;
-        }
-      }
-      saveLocalState();
-    };
+  function showToast(msg, canUndo = false) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    document.getElementById('toastUndoBtn').style.display = canUndo ? 'inline-block' : 'none';
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      t.classList.remove('show');
+      if (canUndo) undoSnapshot = null;
+    }, 6000);
+  }
 
-    window.openGoalModal = function () {
-      document.getElementById('goalTitleInput').value = '';
-      setGoalHorizonDraft('Short-Term');
-      const lt = state.goals.filter(g => g.horizon === 'Long-Term');
-      document.getElementById('goalParentSelect').innerHTML = `<option value="">None</option>` +
-        lt.map(l => `<option value="${l.id}">${escapeHtml(l.title)}</option>`).join('');
-      document.getElementById('goalModal').classList.remove('hidden');
-    };
-
-    window.setGoalHorizonDraft = function (h) {
-      goalHorizonDraft = h;
-      const isST = h === 'Short-Term';
-      document.getElementById('goalHorizST').className = isST
-        ? 'min-h-[42px] rounded-xl bg-indigoSoft border-2 border-indigoMain text-xs font-bold text-indigoMain'
-        : 'min-h-[42px] rounded-xl bg-canvas border border-borderSubtle text-xs font-bold text-muted';
-      document.getElementById('goalHorizLT').className = !isST
-        ? 'min-h-[42px] rounded-xl bg-indigoSoft border-2 border-indigoMain text-xs font-bold text-indigoMain'
-        : 'min-h-[42px] rounded-xl bg-canvas border border-borderSubtle text-xs font-bold text-muted';
-      document.getElementById('goalParentRow').classList.toggle('hidden', !isST);
-    };
-
-    window.saveNewGoal = function () {
-      const title = document.getElementById('goalTitleInput').value.trim();
-      if (!title) return;
-      captureUndo();
-      state.goals.push({
-        id: makeId(goalHorizonDraft === 'Long-Term' ? 'G-LT' : 'G-ST'),
-        title,
-        horizon: goalHorizonDraft,
-        parentId: goalHorizonDraft === 'Short-Term' ? document.getElementById('goalParentSelect').value : '',
-        progress: 0,
-        target: document.getElementById('goalDateInput').value || '2027-06-30'
-      });
-      closeModal('goalModal');
-      renderAll();
-      persistState();
-      showToast('Goal added', 'indigo', true);
-    };
-
-    // ==================== SKILL TREE ====================
-    function renderSkills() {
-      const filterOptions = ['All', ...SKILL_CATEGORIES];
-      document.getElementById('skillFilterPills').innerHTML = filterOptions.map(cat => {
-        const active = state.skillFilter === cat;
-        return `<button onclick="setSkillFilter('${escapeHtml(cat)}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${active ? 'bg-ink text-white' : 'bg-canvas border border-borderSubtle text-muted hover:text-ink'}">${escapeHtml(cat)}</button>`;
-      }).join('');
-
-      const catsToShow = state.skillFilter === 'All' ? SKILL_CATEGORIES : [state.skillFilter];
-      const statusBadge = {
-        'To Learn': 'bg-slate-100 text-muted border-borderSubtle',
-        'In Progress': 'bg-amberSoft text-amberMain border-amber-200',
-        'Done': 'bg-emeraldSoft text-emeraldMain border-emerald-200'
-      };
-
-      document.getElementById('skillsContainer').innerHTML = catsToShow.map(cat => {
-        const items = state.skills.filter(s => s.category === cat);
-        if (items.length === 0) return '';
-        return `
-          <div class="space-y-2.5">
-            <h4 class="text-xs font-extrabold uppercase tracking-wider text-muted">${escapeHtml(cat)}</h4>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              ${items.map(sk => `
-                <div class="p-3.5 rounded-xl bg-canvas border border-borderSubtle space-y-2.5">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-sm font-bold text-ink truncate">${escapeHtml(sk.name)}</span>
-                    <button onclick="cycleSkillStatus('${sk.id}')" class="shrink-0 text-[10.5px] font-bold px-2.5 py-1 rounded-full border ${statusBadge[sk.status] || statusBadge['To Learn']} transition active:scale-95">
-                      ${escapeHtml(sk.status)}
-                    </button>
-                  </div>
-                  <div class="flex items-center gap-1.5">
-                    <input type="url" value="${escapeHtml(sk.proofUrl || '')}" placeholder="Proof of work URL..."
-                      onchange="updateSkillProof('${sk.id}', this.value)"
-                      class="flex-1 min-w-0 h-8 px-2.5 rounded-lg bg-white border border-borderSubtle text-[11px] text-ink focus:outline-none focus:border-indigoMain" />
-                    ${sk.proofUrl ? `
-                      <a href="${escapeHtml(sanitizeUrl(sk.proofUrl))}" target="_blank" rel="noopener noreferrer" title="Open Proof of Work"
-                        class="w-8 h-8 rounded-lg bg-indigoSoft text-indigoMain border border-indigo-200 flex items-center justify-center shrink-0 hover:bg-indigoMain hover:text-white transition">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                      </a>
-                    ` : ''}
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    window.setSkillFilter = function (cat) {
-      state.skillFilter = cat;
-      renderSkills();
-    };
-
-    window.cycleSkillStatus = function (id) {
-      const sk = state.skills.find(x => x.id === id);
-      if (!sk) return;
-      sk.status = STATUS_CYCLE[(STATUS_CYCLE.indexOf(sk.status) + 1) % STATUS_CYCLE.length];
-      renderSkills();
-      persistState();
-    };
-
-    window.updateSkillProof = function (id, url) {
-      const sk = state.skills.find(x => x.id === id);
-      if (!sk) return;
-      sk.proofUrl = url.trim();
-      renderSkills();
-      persistState();
-      showToast('Proof of work link saved', 'indigo', false);
-    };
-
-    window.openAddSkillModal = function () {
-      document.getElementById('skillNameInput').value = '';
-      document.getElementById('skillProofInput').value = '';
-      document.getElementById('skillModal').classList.remove('hidden');
-    };
-
-    window.saveNewSkill = function () {
-      const name = document.getElementById('skillNameInput').value.trim();
-      if (!name) return;
-      captureUndo();
-      state.skills.push({
-        id: makeId('S'),
-        name,
-        category: document.getElementById('skillCategoryInput').value,
-        status: 'To Learn',
-        proofUrl: document.getElementById('skillProofInput').value.trim()
-      });
-      closeModal('skillModal');
-      renderSkills();
-      persistState();
-      showToast('Skill added', 'emerald', true);
-    };
-
-    // ==================== REMEMBER LINES ====================
-    window.prevAnchorLine = function () {
-      if (state.rememberLines.length === 0) return;
-      state.rememberIndex = (state.rememberIndex - 1 + state.rememberLines.length) % state.rememberLines.length;
-      renderHeaderAndGreeting();
-      saveLocalState();
-    };
-
-    window.nextAnchorLine = function () {
-      if (state.rememberLines.length === 0) return;
-      state.rememberIndex = (state.rememberIndex + 1) % state.rememberLines.length;
-      renderHeaderAndGreeting();
-      saveLocalState();
-    };
-
-    window.openRememberModal = function () {
-      document.getElementById('rememberInput').value = '';
-      renderRememberModalList();
-      document.getElementById('rememberModal').classList.remove('hidden');
-    };
-
-    function renderRememberModalList() {
-      const box = document.getElementById('rememberList');
-      if (state.rememberLines.length === 0) {
-        box.innerHTML = `<p class="text-xs text-muted text-center py-4">No reminder lines yet.</p>`;
-        return;
-      }
-      box.innerHTML = state.rememberLines.map((line, i) => `
-        <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-canvas border border-borderSubtle">
-          <p class="text-xs font-medium text-ink">${escapeHtml(line)}</p>
-          <button onclick="deleteRememberLine(${i})" class="w-8 h-8 rounded-lg text-slate-400 hover:text-roseMain hover:bg-roseSoft flex items-center justify-center shrink-0">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
-        </div>
-      `).join('');
-    }
-
-    window.addRememberLine = function () {
-      const input = document.getElementById('rememberInput');
-      const val = input.value.trim();
-      if (!val) return;
-      captureUndo();
-      state.rememberLines.unshift(val);
-      state.rememberIndex = 0;
-      input.value = '';
-      renderRememberModalList();
-      renderAll();
-      persistState();
-      showToast('Remember line added', 'amber', true);
-    };
-
-    window.deleteRememberLine = function (i) {
-      captureUndo();
-      state.rememberLines.splice(i, 1);
-      if (state.rememberIndex >= state.rememberLines.length) state.rememberIndex = 0;
-      renderRememberModalList();
-      renderAll();
-      persistState();
-    };
-
-    // ==================== NEW DAY RESET & HISTORY LOG ====================
-    window.openNewDayModal = function () {
-      document.getElementById('newDayModal').classList.remove('hidden');
-    };
-
-    window.executeNewDayReset = function () {
-      captureUndo();
-      const habitsDone = state.dailyHabits.filter(h => h.done).length;
-      const tasksDone = state.todayTasks.filter(t => t.status === 'Done').length;
-      const total = state.dailyHabits.length + state.todayTasks.length;
-      const pct = total === 0 ? 0 : Math.round(((habitsDone + tasksDone) / total) * 100);
-
-      state.dailyLog.unshift({
-        date: state.currentDate,
-        habitsDone: `${habitsDone}/${state.dailyHabits.length}`,
-        tasksDone: `${tasksDone}/${state.todayTasks.length}`,
-        pct: `${pct}%`
-      });
-
-      state.dailyHabits.forEach(h => {
-        const arr = h.days || [false, false, false, false, false, false, false];
-        h.days = [...arr.slice(1), false];
-        if (h.done) {
-          h.currentStreak += 1;
-          if (h.currentStreak > h.bestStreak) h.bestStreak = h.currentStreak;
-        } else {
-          h.currentStreak = 0;
-        }
-        h.done = false;
-      });
-
-      state.todayTasks = state.todayTasks
-        .filter(t => t.status !== 'Done')
-        .map(t => ({ ...t, carryOver: true }));
-
-      const parts = state.currentDate.split('-').map(Number);
-      const next = new Date(parts[0], parts[1] - 1, parts[2] + 1);
-      state.currentDate = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(next.getDate()).padStart(2, '0')}`;
-
-      closeModal('newDayModal');
-      renderAll();
-      persistState();
-      showToast('New day started — logged to History', 'amber', true);
-    };
-
-    window.openHistoryModal = function () {
-      const list = document.getElementById('historyList');
-      if (state.dailyLog.length === 0) {
-        list.innerHTML = `<p class="text-xs text-muted text-center py-6">No archived days yet. Click "New Day" to save your first daily snapshot.</p>`;
-      } else {
-        list.innerHTML = state.dailyLog.map(l => `
-          <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-canvas border border-borderSubtle text-xs">
-            <span class="font-bold text-ink tabular-nums">${escapeHtml(l.date)}</span>
-            <span class="text-muted">Habits ${escapeHtml(l.habitsDone)} • Tasks ${escapeHtml(l.tasksDone)}</span>
-            <span class="font-extrabold text-emeraldMain tabular-nums">${escapeHtml(l.pct)}</span>
-          </div>
-        `).join('');
-      }
-      document.getElementById('historyModal').classList.remove('hidden');
-    };
-
-    // ==================== TOOLS, BACKUP & RESET ====================
-    window.openToolsModal = function () {
-      updateBadges();
-      document.getElementById('toolsModal').classList.remove('hidden');
-    };
-
-    window.exportBackupJson = function () {
-      try {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `mudit-tracker-backup-${state.currentDate}.json`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        showToast('Backup exported', 'emerald', false);
-      } catch (err) {
-        showToast('Export failed', 'rose', false);
-      }
-    };
-
-    window.importBackupJson = function (e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        try {
-          const parsed = JSON.parse(String(ev.target.result));
-          if (!parsed.todayTasks || !parsed.dailyHabits || !parsed.goals) throw new Error('Invalid');
-          captureUndo();
-          state = parsed;
-          closeModal('toolsModal');
-          renderAll();
-          persistState();
-          showToast('Backup imported!', 'emerald', true);
-        } catch (err) {
-          showToast('Invalid JSON backup file', 'rose', false);
-        } finally {
-          e.target.value = '';
-        }
-      };
-      reader.readAsText(file);
-    };
-
-    window.openResetConfirmModal = function () {
-      closeModal('toolsModal');
-      document.getElementById('resetConfirmModal').classList.remove('hidden');
-    };
-
-    window.confirmResetDemoData = function () {
-      captureUndo();
-      state = getSeedData();
-      closeModal('resetConfirmModal');
-      renderAll();
-      persistState();
-      switchTab('today');
-      showToast('Demo data restored', 'indigo', true);
-    };
-
-    window.closeModal = function (id) {
-      document.getElementById(id).classList.add('hidden');
-    };
-
-    // ==================== CONFETTI & TOAST ====================
-    function fireConfetti(count = 55) {
-      const canvas = document.getElementById('confettiCanvas');
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      const colors = ['#4F46E5', '#059669', '#D97706', '#E11D48', '#0EA5E9'];
-      for (let i = 0; i < count; i++) {
-        confettiParticles.push({
-          x: canvas.width * 0.5 + (Math.random() - 0.5) * 260,
-          y: canvas.height * 0.28,
-          vx: (Math.random() - 0.5) * 10,
-          vy: (Math.random() - 1) * 8 - 2,
-          size: Math.random() * 6 + 4,
-          color: colors[Math.floor(Math.random() * colors.length)],
-          alpha: 1,
-          gravity: 0.24
-        });
-      }
-      if (!confettiRunning) stepConfetti();
-    }
-
-    function stepConfetti() {
-      const canvas = document.getElementById('confettiCanvas');
-      const ctx = canvas.getContext('2d');
-      confettiRunning = true;
+  // Confetti
+  function burstConfetti(el) {
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const rect = el ? el.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const colors = ['#10B981', '#4F46E5', '#F97316', '#F59E0B', '#EC4899'];
+    const parts = Array.from({ length: 24 }, () => ({
+      x: cx, y: cy,
+      vx: (Math.random() - 0.5) * 9,
+      vy: (Math.random() - 0.85) * 10,
+      size: 4 + Math.random() * 4,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      life: 1
+    }));
+    function tick() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      confettiParticles.forEach(p => {
-        p.x += p.vx; p.y += p.vy; p.vy += p.gravity; p.alpha -= 0.016;
-        ctx.globalAlpha = Math.max(0, p.alpha);
-        ctx.fillStyle = p.color;
-        ctx.fillRect(p.x, p.y, p.size, p.size * 0.65);
-      });
+      let alive = false;
+      for (const p of parts) {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.32; p.life -= 0.025;
+        if (p.life > 0) {
+          alive = true;
+          ctx.globalAlpha = p.life;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.size, p.size);
+        }
+      }
       ctx.globalAlpha = 1;
-      confettiParticles = confettiParticles.filter(p => p.alpha > 0);
-      if (confettiParticles.length > 0) requestAnimationFrame(stepConfetti);
-      else confettiRunning = false;
+      if (alive) requestAnimationFrame(tick);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  const getGoalTitle = (id) => {
+    const g = state.goals.find((x) => x.id === id);
+    return g ? g.title : '';
+  };
+  const activeTodayCount = () => state.todayTasks.filter((t) => t.status !== 'Done').length;
+
+  function renderHeaderState() {
+    document.getElementById('todayDateLabel').textContent = formatDateNice(todayISO());
+    document.body.classList.toggle('editing', editMode);
+    const eb = document.getElementById('editToggleBtn');
+    eb.classList.toggle('active-edit', editMode);
+    document.getElementById('editToggleLabel').textContent = editMode ? 'Done' : 'Edit';
+    document.querySelectorAll('[data-tab]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.tab === activeTab);
+    });
+  }
+
+  function renderToday() {
+    const activeCount = activeTodayCount();
+    const doneTasks = state.todayTasks.filter((t) => t.status === 'Done').length;
+    const totalTasks = state.todayTasks.length;
+    const habitsDone = state.habits.filter((h) => h.days[6]).length;
+    const totalHabits = state.habits.length;
+    const denom = Math.max(1, totalTasks + totalHabits);
+    const pct = totalTasks + totalHabits === 0 ? 0 : Math.round(((doneTasks + habitsDone) / denom) * 100);
+    const circ = 2 * Math.PI * 31;
+    const offset = circ - (pct / 100) * circ;
+    const labels = dayLabels();
+
+    const line = state.rememberLines[state.lineIndex] || null;
+
+    const tagOpts = state.tags.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+    const stGoals = state.goals.filter((g) => g.horizon === 'Short-Term');
+    const goalOpts = `<option value="">No linked goal</option>` + stGoals.map((g) => `<option value="${esc(g.id)}">${esc(g.title)}</option>`).join('');
+
+    const tasksHtml = state.todayTasks.length
+      ? state.todayTasks.map((t, idx) => {
+          const gTitle = t.parentGoalId ? getGoalTitle(t.parentGoalId) : '';
+          return `
+            <div class="item-row ${t.status === 'Done' ? 'is-done' : ''}">
+              <button class="check-btn ${t.status === 'Done' ? 'checked' : ''}" data-action="toggle-task" data-id="${esc(t.id)}" aria-label="Toggle task">✓</button>
+              <div class="item-body">
+                <div class="item-title">${esc(t.title)}</div>
+                <div class="item-meta">
+                  <span class="badge">${esc(t.tag)}</span>
+                  ${t.carryOver && t.status !== 'Done' ? `<span class="badge carry">Carry-Over</span>` : ''}
+                  ${gTitle ? `<span class="badge goal-link">↳ ${esc(gTitle.length > 26 ? gTitle.slice(0,26) + '...' : gTitle)}</span>` : ''}
+                </div>
+              </div>
+              <div class="item-acts">
+                <button class="mini-act edit-only" data-action="move-task-up" data-idx="${idx}" title="Move up">↑</button>
+                <button class="mini-act edit-only" data-action="move-task-down" data-idx="${idx}" title="Move down">↓</button>
+                <button class="mini-act edit-only" data-action="task-to-noted" data-id="${esc(t.id)}" title="Move to Noted">↪</button>
+                <button class="mini-act edit-only" data-action="edit-task" data-id="${esc(t.id)}" title="Edit">✎</button>
+                <button class="mini-act del edit-only" data-action="del-task" data-id="${esc(t.id)}" title="Remove">✕</button>
+              </div>
+            </div>`;
+        }).join('')
+      : `<div class="empty">No priorities yet. Add up to 4 tasks that actually matter today.</div>`;
+
+    const habitsHtml = state.habits.length
+      ? state.habits.map((h, idx) => {
+          const done = Boolean(h.days[6]);
+          return `
+            <div class="habit-row ${done ? 'is-done' : ''}">
+              <div class="habit-top">
+                <button class="check-btn ${done ? 'checked' : ''}" data-action="toggle-habit" data-id="${esc(h.id)}" aria-label="Toggle habit">✓</button>
+                <div class="habit-name">${esc(h.name)}</div>
+                <span class="streak-pill">${h.currentStreak}d streak</span>
+                <div class="item-acts">
+                  <button class="mini-act edit-only" data-action="move-habit-up" data-idx="${idx}" title="Move up">↑</button>
+                  <button class="mini-act edit-only" data-action="move-habit-down" data-idx="${idx}" title="Move down">↓</button>
+                  <button class="mini-act edit-only" data-action="edit-habit" data-id="${esc(h.id)}" title="Rename">✎</button>
+                  <button class="mini-act del edit-only" data-action="del-habit" data-id="${esc(h.id)}" title="Remove">✕</button>
+                </div>
+              </div>
+              <div class="dots-wrap">
+                ${h.days.map((on, di) => `
+                  <button class="dot-btn ${on ? 'on' : ''} ${di === 6 ? 'today' : ''}" data-action="toggle-habit-day" data-id="${esc(h.id)}" data-day="${di}" title="${di === 6 ? 'Today' : (6 - di) + ' days ago'}">${labels[di]}</button>
+                `).join('')}
+                <span class="best-label">Best ${h.bestStreak}d</span>
+              </div>
+            </div>`;
+        }).join('')
+      : `<div class="empty">No everyday tasks added yet. Tap <b>+ Add</b> to create your daily non-negotiables.</div>`;
+
+    return `
+      <div class="grid-2">
+        <div class="stack">
+          <section class="card anchor-card">
+            <div class="card-head" style="margin-bottom:8px">
+              <div class="card-title-wrap">
+                <span class="card-title">Remember Line</span>
+                ${state.rememberLines.length ? `<span class="badge">${state.lineIndex + 1} / ${state.rememberLines.length}</span>` : ''}
+              </div>
+              <div style="display:flex;gap:5px;align-items:center">
+                <button class="mini-act edit-only" data-action="edit-line" data-id="${line ? esc(line.id) : ''}" title="Edit line" ${line ? '' : 'disabled'}>✎</button>
+                <button class="mini-act del edit-only" data-action="del-line" data-id="${line ? esc(line.id) : ''}" title="Remove line" ${line ? '' : 'disabled'}>✕</button>
+                <button class="btn-sm" data-action="add-line">+ Add</button>
+              </div>
+            </div>
+            <div class="anchor-text">${line ? esc(line.text) : 'Save a principle or harsh truth that keeps you focused.'}</div>
+            ${state.rememberLines.length > 1 ? `
+              <div class="anchor-foot">
+                <span class="card-sub">Tap arrows to rotate your focus notes</span>
+                <div style="display:flex;gap:6px">
+                  <button class="mini-act" data-action="prev-line" aria-label="Previous">‹</button>
+                  <button class="mini-act" data-action="next-line" aria-label="Next">›</button>
+                </div>
+              </div>` : ''}
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <h2 class="card-title">Today's Top 3–4 Priorities</h2>
+                <span class="badge ${activeCount >= MAX_TODAY ? 'cap-full' : 'cap-ok'}">${activeCount} / ${MAX_TODAY} active</span>
+              </div>
+              <div style="display:flex;gap:6px">
+                ${doneTasks > 0 ? `<button class="btn-sm" data-action="clear-done-tasks">Clear Done</button>` : ''}
+                <button class="btn-sm" data-action="toggle-edit">${editMode ? 'Done' : 'Edit'}</button>
+              </div>
+            </div>
+
+            <form class="quick-add" id="addTodayForm">
+              <input class="input" id="newTaskTitle" placeholder="Add a priority for today..." maxlength="140">
+              <select class="select" id="newTaskTag">${tagOpts}</select>
+              <select class="select" id="newTaskGoal">${goalOpts}</select>
+              <button class="btn-primary" type="submit">Add</button>
+            </form>
+
+            <div class="list">${tasksHtml}</div>
+          </section>
+        </div>
+
+        <div class="stack">
+          <section class="card score-card">
+            <div class="ring-wrap">
+              <svg viewBox="0 0 76 76">
+                <circle cx="38" cy="38" r="31" fill="none" stroke="#E2E8F0" stroke-width="7"></circle>
+                <circle cx="38" cy="38" r="31" fill="none" stroke="#10B981" stroke-width="7" stroke-linecap="round"
+                  stroke-dasharray="${circ}" stroke-dashoffset="${offset}"></circle>
+              </svg>
+              <div class="ring-val">${pct}%</div>
+            </div>
+            <div class="score-stats">
+              <div class="stat-box"><b>${doneTasks}/${totalTasks}</b><span>Tasks</span></div>
+              <div class="stat-box"><b>${habitsDone}/${totalHabits}</b><span>Habits</span></div>
+              <div class="stat-box"><b>${state.notedTasks.length}</b><span>Noted</span></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <h2 class="card-title">Everyday Same Tasks</h2>
+                <span class="badge done">${habitsDone}/${totalHabits} done</span>
+              </div>
+              <div style="display:flex;gap:6px">
+                <button class="btn-sm" data-action="add-habit">+ Add</button>
+                <button class="btn-sm" data-action="open-manage-habits">Manage</button>
+              </div>
+            </div>
+            <div class="list">${habitsHtml}</div>
+            <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="card-sub">Tap any dot to fix a past day's check-in.</span>
+              <button class="btn-sm" data-action="new-day">Start New Day</button>
+            </div>
+          </section>
+        </div>
+      </div>`;
+  }
+
+  function renderNoted() {
+    const tagOpts = state.tags.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+    const filtered = state.notedTasks.filter((n) => {
+      if (notedFilterTag !== 'All' && n.tag !== notedFilterTag) return false;
+      if (notedFilterPri !== 'All' && n.priority !== notedFilterPri) return false;
+      if (notedSearch && !n.title.toLowerCase().includes(notedSearch.toLowerCase())) return false;
+      return true;
+    });
+
+    const priOrder = { High: 0, Medium: 1, Low: 2 };
+    filtered.sort((a, b) => (priOrder[a.priority] ?? 1) - (priOrder[b.priority] ?? 1));
+
+    return `
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <h2 class="card-title">Noted &amp; Pending Tasks</h2>
+            <span class="badge">${state.notedTasks.length} saved</span>
+          </div>
+          <span class="card-sub">Park ideas here, promote to Today when ready</span>
+        </div>
+
+        <form class="quick-add" id="addNotedForm">
+          <input class="input" id="newNotedTitle" placeholder="Park a someday task, idea, or thing to explore..." maxlength="160">
+          <select class="select" id="newNotedTag">${tagOpts}</select>
+          <select class="select" id="newNotedPri">
+            <option value="High">High</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Low">Low</option>
+          </select>
+          <button class="btn-primary" type="submit">Save Note</button>
+        </form>
+
+        <div class="filter-bar">
+          <input class="input" id="notedSearchInput" placeholder="Search notes..." value="${esc(notedSearch)}" style="max-width:210px;padding:6px 10px">
+          ${['All', ...state.tags].map((t) => `<button class="filter-chip ${notedFilterTag === t ? 'active' : ''}" data-action="filter-noted-tag" data-val="${esc(t)}">${esc(t)}</button>`).join('')}
+          <select class="select" id="notedPriFilter" style="padding:5px 9px;font-size:12px">
+            <option value="All" ${notedFilterPri === 'All' ? 'selected' : ''}>All priorities</option>
+            <option value="High" ${notedFilterPri === 'High' ? 'selected' : ''}>High</option>
+            <option value="Medium" ${notedFilterPri === 'Medium' ? 'selected' : ''}>Medium</option>
+            <option value="Low" ${notedFilterPri === 'Low' ? 'selected' : ''}>Low</option>
+          </select>
+        </div>
+
+        <div class="list">
+          ${filtered.length ? filtered.map((n) => `
+            <div class="item-row">
+              <div class="item-body">
+                <div class="item-title">${esc(n.title)}</div>
+                <div class="item-meta">
+                  <span class="badge">${esc(n.tag)}</span>
+                  <span class="badge ${n.priority.toLowerCase()}">${esc(n.priority)}</span>
+                  <span class="card-sub">${esc(n.createdDate)}</span>
+                </div>
+              </div>
+              <div class="item-acts">
+                <button class="btn-sm" data-action="promote-noted" data-id="${esc(n.id)}" title="Move to Today">→ Today</button>
+                <button class="mini-act" data-action="edit-noted" data-id="${esc(n.id)}" title="Edit">✎</button>
+                <button class="mini-act del" data-action="del-noted" data-id="${esc(n.id)}" title="Remove">✕</button>
+              </div>
+            </div>`).join('')
+            : `<div class="empty">No matching noted items. Save ideas here so Today stays clutter-free.</div>`}
+        </div>
+      </section>`;
+  }
+
+  function renderGoals() {
+    const ltGoals = state.goals.filter((g) => g.horizon === 'Long-Term');
+    const stGoals = state.goals.filter((g) => g.horizon === 'Short-Term');
+    const cats = ['Hard / Technical', 'Business / Domain', 'Soft / Leverage'];
+
+    return `
+      <div class="grid-2">
+        <section class="card">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <h2 class="card-title">Long-Term &amp; Short-Term Goals</h2>
+              <span class="badge">${state.goals.length} total</span>
+            </div>
+            <div style="display:flex;gap:6px">
+              <button class="btn-sm" data-action="add-goal" data-horizon="Long-Term">+ Long-Term</button>
+              <button class="btn-primary" style="padding:6px 11px;font-size:12px" data-action="add-goal" data-horizon="Short-Term">+ Short-Term</button>
+            </div>
+          </div>
+
+          <div class="skill-cat-title">Long-Term (1–5 Years)</div>
+          <div class="list" style="margin-bottom:16px">
+            ${ltGoals.length ? ltGoals.map((g) => {
+              const kids = stGoals.filter((k) => k.parentGoalId === g.id);
+              return `
+                <div class="goal-card lt">
+                  <div class="goal-head">
+                    <div class="goal-title">${esc(g.title)}</div>
+                    <div class="item-acts">
+                      <button class="mini-act" data-action="edit-goal" data-id="${esc(g.id)}" title="Edit">✎</button>
+                      <button class="mini-act del" data-action="del-goal" data-id="${esc(g.id)}" title="Remove">✕</button>
+                    </div>
+                  </div>
+                  <div class="progress-track"><div class="progress-fill" style="width:${g.progress}%"></div></div>
+                  ${kids.length ? '' : `<input class="goal-slider" type="range" min="0" max="100" value="${g.progress}" data-action="slide-goal" data-id="${esc(g.id)}">`}
+                  <div class="goal-foot">
+                    <span>${g.progress}% complete ${kids.length ? `(auto from ${kids.length} sprint${kids.length>1?'s':''})` : ''}</span>
+                    <span>${g.targetDate ? 'Target ' + esc(g.targetDate) : ''}</span>
+                  </div>
+                </div>`;
+            }).join('') : `<div class="empty">No long-term goals yet.</div>`}
+          </div>
+
+          <div class="skill-cat-title">Short-Term Sprints (30–90 Days)</div>
+          <div class="list">
+            ${stGoals.length ? stGoals.map((g) => {
+              const pName = g.parentGoalId ? getGoalTitle(g.parentGoalId) : '';
+              return `
+                <div class="goal-card">
+                  <div class="goal-head">
+                    <div class="goal-title">${esc(g.title)}</div>
+                    <div class="item-acts">
+                      <button class="mini-act" data-action="edit-goal" data-id="${esc(g.id)}" title="Edit">✎</button>
+                      <button class="mini-act del" data-action="del-goal" data-id="${esc(g.id)}" title="Remove">✕</button>
+                    </div>
+                  </div>
+                  ${pName ? `<span class="badge goal-link" style="align-self:flex-start">↳ ${esc(pName)}</span>` : ''}
+                  <input class="goal-slider" type="range" min="0" max="100" value="${g.progress}" data-action="slide-goal" data-id="${esc(g.id)}">
+                  <div class="goal-foot">
+                    <span id="gPct-${esc(g.id)}">${g.progress}% complete</span>
+                    <span>${g.targetDate ? 'Target ' + esc(g.targetDate) : ''}</span>
+                  </div>
+                </div>`;
+            }).join('') : `<div class="empty">No short-term goals yet.</div>`}
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <h2 class="card-title">Skill Tree</h2>
+              <span class="badge">${state.skills.filter((s) => s.status === 'Done').length}/${state.skills.length} done</span>
+            </div>
+            <button class="btn-sm" data-action="add-skill">+ Add Skill</button>
+          </div>
+          ${cats.map((cat) => {
+            const items = state.skills.filter((s) => s.category === cat);
+            return `
+              <div class="skill-cat-title">${esc(cat)}</div>
+              <div class="list">
+                ${items.length ? items.map((s) => {
+                  const cls = s.status === 'Done' ? 'done' : s.status === 'Learning' ? 'learning' : 'to-learn';
+                  const url = safeUrl(s.proofUrl);
+                  return `
+                    <div class="skill-row">
+                      <div class="skill-info">
+                        <div class="skill-name">${esc(s.name)}</div>
+                        ${url ? `<a class="skill-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Proof of work ↗</a>` : ''}
+                      </div>
+                      <button class="status-chip ${cls}" data-action="cycle-skill" data-id="${esc(s.id)}" title="Tap to cycle status">${esc(s.status)}</button>
+                      <button class="mini-act" data-action="edit-skill" data-id="${esc(s.id)}" title="Edit">✎</button>
+                      <button class="mini-act del" data-action="del-skill" data-id="${esc(s.id)}" title="Remove">✕</button>
+                    </div>`;
+                }).join('') : `<div class="card-sub" style="padding:4px 0">No skills in this group yet.</div>`}
+              </div>`;
+          }).join('')}
+        </section>
+      </div>`;
+  }
+
+  function renderLog() {
+    const logs = [...state.dailyLog].reverse();
+    return `
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <h2 class="card-title">Daily History Log</h2>
+            <span class="badge">${logs.length} day${logs.length === 1 ? '' : 's'}</span>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="btn-sm" data-action="new-day">Log Today &amp; Reset</button>
+            <button class="btn-sm" data-action="open-backup">Backup / Export</button>
+          </div>
+        </div>
+        <div class="list">
+          ${logs.length ? logs.map((l, revIdx) => {
+            const origIdx = state.dailyLog.length - 1 - revIdx;
+            return `
+              <div class="log-row">
+                <div class="log-date">${esc(l.date)}</div>
+                <div class="log-bar"><div style="width:${l.pct}%"></div></div>
+                <div class="log-meta">${l.habitsDone}/${l.totalHabits} habits · ${l.tasksDone} tasks · ${l.pct}%</div>
+                <button class="mini-act del" data-action="del-log" data-idx="${origIdx}" title="Delete row">✕</button>
+              </div>`;
+          }).join('') : `<div class="empty">No archived days yet. When you finish a day, click <b>New Day</b> to save your score here and reset habits for tomorrow.</div>`}
+        </div>
+      </section>`;
+  }
+
+  function render() {
+    renderHeaderState();
+    const app = document.getElementById('app');
+    if (activeTab === 'today') app.innerHTML = renderToday();
+    else if (activeTab === 'noted') app.innerHTML = renderNoted();
+    else if (activeTab === 'goals') app.innerHTML = renderGoals();
+    else app.innerHTML = renderLog();
+  }
+
+  // Modals
+  function openModal(html) {
+    document.getElementById('modalBox').innerHTML = html;
+    document.getElementById('modalBackdrop').classList.add('open');
+  }
+  function closeModal() {
+    document.getElementById('modalBackdrop').classList.remove('open');
+  }
+
+  function openTaskModal(id) {
+    const t = state.todayTasks.find((x) => x.id === id);
+    if (!t) return;
+    const tagOpts = state.tags.map((tag) => `<option value="${esc(tag)}" ${t.tag === tag ? 'selected' : ''}>${esc(tag)}</option>`).join('');
+    const stGoals = state.goals.filter((g) => g.horizon === 'Short-Term');
+    const goalOpts = `<option value="">No linked goal</option>` + stGoals.map((g) => `<option value="${esc(g.id)}" ${t.parentGoalId === g.id ? 'selected' : ''}>${esc(g.title)}</option>`).join('');
+    openModal(`
+      <div class="modal-head"><h3>Edit Priority</h3><button class="mini-act" data-action="close-modal">✕</button></div>
+      <form id="editTaskForm" data-id="${esc(t.id)}">
+        <div class="field"><label>Task Title</label><input class="input" id="mTaskTitle" value="${esc(t.title)}" required></div>
+        <div class="field"><label>Tag</label><select class="select" id="mTaskTag">${tagOpts}</select></div>
+        <div class="field"><label>Linked Short-Term Goal</label><select class="select" id="mTaskGoal">${goalOpts}</select></div>
+        <div class="modal-foot">
+          <button type="button" class="btn-sm btn-danger" data-action="del-task-modal" data-id="${esc(t.id)}">Delete</button>
+          <button type="button" class="btn-sm" data-action="close-modal">Cancel</button>
+          <button type="submit" class="btn-primary">Save</button>
+        </div>
+      </form>`);
+  }
+
+  function openSwapModal(newTask, fromNotedId = '') {
+    const actives = state.todayTasks.filter((t) => t.status !== 'Done');
+    openModal(`
+      <div class="modal-head"><h3>Today is 4/4 Full</h3><button class="mini-act" data-action="close-modal">✕</button></div>
+      <p style="font-size:13px;color:var(--text-2);margin-bottom:12px">To keep your day focused, pick one active task to swap back to <b>Noted</b> for <b>${esc(newTask.title)}</b>, or park the new task in Noted instead.</p>
+      <div class="list" id="swapList">
+        ${actives.map((t) => `
+          <button class="manage-row" style="text-align:left;width:100%" data-action="confirm-swap" data-out="${esc(t.id)}" data-title="${esc(newTask.title)}" data-tag="${esc(newTask.tag)}" data-goal="${esc(newTask.parentGoalId || '')}" data-from="${esc(fromNotedId)}">
+            <span class="title">${esc(t.title)}</span>
+            <span class="badge">${esc(t.tag)}</span>
+            <span style="font-size:12px;color:var(--primary);font-weight:700">Swap ↪</span>
+          </button>`).join('')}
+      </div>
+      <div class="modal-foot">
+        <button class="btn-sm" data-action="close-modal">Cancel</button>
+        ${fromNotedId ? '' : `<button class="btn-primary" data-action="save-overflow-noted" data-title="${esc(newTask.title)}" data-tag="${esc(newTask.tag)}">Save New in Noted</button>`}
+      </div>`);
+  }
+
+  function openHabitModal(id) {
+    const h = id ? state.habits.find((x) => x.id === id) : null;
+    openModal(`
+      <div class="modal-head"><h3>${h ? 'Edit Everyday Task' : 'Add Everyday Task'}</h3><button class="mini-act" data-action="close-modal">✕</button></div>
+      <form id="habitForm" data-id="${h ? esc(h.id) : ''}">
+        <div class="field"><label>Habit Name</label><input class="input" id="mHabitName" placeholder="e.g. Read 20 pages" value="${h ? esc(h.name) : ''}" required></div>
+        <div class="modal-foot">
+          ${h ? `<button type="button" class="btn-sm btn-danger" data-action="del-habit-modal" data-id="${esc(h.id)}">Remove</button>` : ''}
+          <button type="button" class="btn-sm" data-action="close-modal">Cancel</button>
+          <button type="submit" class="btn-primary">${h ? 'Save' : 'Add Habit'}</button>
+        </div>
+      </form>`);
+  }
+
+  function openLineModal(id) {
+    const l = id ? state.rememberLines.find((x) => x.id === id) : null;
+    openModal(`
+      <div class="modal-head"><h3>${l ? 'Edit Remember Line' : 'Add Remember Line'}</h3><button class="mini-act" data-action="close-modal">✕</button></div>
+      <form id="lineForm" data-id="${l ? esc(l.id) : ''}">
+        <div class="field"><label>Line / Principle</label><textarea class="textarea" id="mLineText" rows="3" placeholder="Something you never want to forget when distracted..." required>${l ? esc(l.text) : ''}</textarea></div>
+        <div class="modal-foot">
+          ${l ? `<button type="button" class="btn-sm btn-danger" data-action="del-line-modal" data-id="${esc(l.id)}">Delete</button>` : ''}
+          <button type="button" class="btn-sm" data-action="close-modal">Cancel</button>
+          <button type="submit" class="btn-primary">${l ? 'Save' : 'Add Line'}</button>
+        </div>
+      </form>`);
+  }
+
+  function openNotedModal(id) {
+    const n = state.notedTasks.find((x) => x.id === id);
+    if (!n) return;
+    const tagOpts = state.tags.map((tag) => `<option value="${esc(tag)}" ${n.tag === tag ? 'selected' : ''}>${esc(tag)}</option>`).join('');
+    openModal(`
+      <div class="modal-head"><h3>Edit Noted Task</h3><button class="mini-act" data-action="close-modal">✕</button></div>
+      <form id="editNotedForm" data-id="${esc(n.id)}">
+        <div class="field"><label>Title</label><input class="input" id="mNotedTitle" value="${esc(n.title)}" required></div>
+        <div class="field"><label>Tag</label><select class="select" id="mNotedTag">${tagOpts}</select></div>
+        <div class="field"><label>Priority</label>
+          <select class="select" id="mNotedPri">
+            <option value="High" ${n.priority === 'High' ? 'selected' : ''}>High</option>
+            <option value="Medium" ${n.priority === 'Medium' ? 'selected' : ''}>Medium</option>
+            <option value="Low" ${n.priority === 'Low' ? 'selected' : ''}>Low</option>
+          </select>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-sm btn-danger" data-action="del-noted-modal" data-id="${esc(n.id)}">Delete</button>
+          <button type="button" class="btn-sm" data-action="close-modal">Cancel</button>
+          <button type="submit" class="btn-primary">Save</button>
+        </div>
+      </form>`);
+  }
+
+  function openGoalModal(id, defaultHorizon = 'Short-Term') {
+    const g = id ? state.goals.find((x) => x.id === id) : null;
+    const horizon = g ? g.horizon : defaultHorizon;
+    const ltGoals = state.goals.filter((x) => x.horizon === 'Long-Term' && x.id !== id);
+    openModal(`
+      <div class="modal-head"><h3>${g ? 'Edit Goal' : 'Add Goal'}</h3><button class="mini-act" data-action="close-modal">✕</button></div>
+      <form id="goalForm" data-id="${g ? esc(g.id) : ''}">
+        <div class="field"><label>Goal Title</label><input class="input" id="mGoalTitle" value="${g ? esc(g.title) : ''}" required></div>
+        <div class="field"><label>Horizon</label>
+          <select class="select" id="mGoalHorizon">
+            <option value="Short-Term" ${horizon === 'Short-Term' ? 'selected' : ''}>Short-Term (30–90 days)</option>
+            <option value="Long-Term" ${horizon === 'Long-Term' ? 'selected' : ''}>Long-Term (1–5 years)</option>
+          </select>
+        </div>
+        <div class="field"><label>Parent Long-Term Goal (for Short-Term)</label>
+          <select class="select" id="mGoalParent">
+            <option value="">None</option>
+            ${ltGoals.map((lt) => `<option value="${esc(lt.id)}" ${g && g.parentGoalId === lt.id ? 'selected' : ''}>${esc(lt.title)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field"><label>Progress % (0–100)</label><input class="input" type="number" min="0" max="100" id="mGoalPct" value="${g ? g.progress : 0}"></div>
+        <div class="field"><label>Target Date</label><input class="input" type="date" id="mGoalDate" value="${g ? esc(g.targetDate) : ''}"></div>
+        <div class="modal-foot">
+          ${g ? `<button type="button" class="btn-sm btn-danger" data-action="del-goal-modal" data-id="${esc(g.id)}">Delete</button>` : ''}
+          <button type="button" class="btn-sm" data-action="close-modal">Cancel</button>
+          <button type="submit" class="btn-primary">Save</button>
+        </div>
+      </form>`);
+  }
+
+  function openSkillModal(id) {
+    const s = id ? state.skills.find((x) => x.id === id) : null;
+    openModal(`
+      <div class="modal-head"><h3>${s ? 'Edit Skill' : 'Add Skill'}</h3><button class="mini-act" data-action="close-modal">✕</button></div>
+      <form id="skillForm" data-id="${s ? esc(s.id) : ''}">
+        <div class="field"><label>Skill Name</label><input class="input" id="mSkillName" value="${s ? esc(s.name) : ''}" required></div>
+        <div class="field"><label>Category</label>
+          <select class="select" id="mSkillCat">
+            <option ${!s || s.category === 'Hard / Technical' ? 'selected' : ''}>Hard / Technical</option>
+            <option ${s && s.category === 'Business / Domain' ? 'selected' : ''}>Business / Domain</option>
+            <option ${s && s.category === 'Soft / Leverage' ? 'selected' : ''}>Soft / Leverage</option>
+          </select>
+        </div>
+        <div class="field"><label>Status</label>
+          <select class="select" id="mSkillStatus">
+            <option ${!s || s.status === 'To Learn' ? 'selected' : ''}>To Learn</option>
+            <option ${s && s.status === 'Learning' ? 'selected' : ''}>Learning</option>
+            <option ${s && s.status === 'Done' ? 'selected' : ''}>Done</option>
+          </select>
+        </div>
+        <div class="field"><label>Proof of Work URL (optional, https://...)</label><input class="input" id="mSkillUrl" placeholder="https://github.com/..." value="${s ? esc(s.proofUrl) : ''}"></div>
+        <div class="modal-foot">
+          ${s ? `<button type="button" class="btn-sm btn-danger" data-action="del-skill-modal" data-id="${esc(s.id)}">Delete</button>` : ''}
+          <button type="button" class="btn-sm" data-action="close-modal">Cancel</button>
+          <button type="submit" class="btn-primary">Save</button>
+        </div>
+      </form>`);
+  }
+
+  function openNewDayModal() {
+    const hd = state.habits.filter((h) => h.days[6]).length;
+    const th = state.habits.length;
+    const td = state.todayTasks.filter((t) => t.status === 'Done').length;
+    const left = state.todayTasks.filter((t) => t.status !== 'Done').length;
+    const denom = Math.max(1, state.todayTasks.length + th);
+    const pct = state.todayTasks.length + th === 0 ? 0 : Math.round(((td + hd) / denom) * 100);
+    openModal(`
+      <div class="modal-head"><h3>Start a New Day</h3><button class="mini-act" data-action="close-modal">✕</button></div>
+      <p style="font-size:13.5px;color:var(--text-2);line-height:1.5">This saves today's snapshot into <b>Log</b>, resets all everyday habits to unchecked for tomorrow, clears completed tasks, and flags unfinished tasks as Carry-Over.</p>
+      <div class="score-stats" style="margin:14px 0">
+        <div class="stat-box"><b>${hd}/${th}</b><span>Habits Done</span></div>
+        <div class="stat-box"><b>${td}</b><span>Tasks Done</span></div>
+        <div class="stat-box"><b>${left}</b><span>Carry-Over</span></div>
+      </div>
+      <p style="font-size:12px;color:var(--muted)">Completion score to archive: <b>${pct}%</b></p>
+      <div class="modal-foot">
+        <button class="btn-sm" data-action="close-modal">Cancel</button>
+        <button class="btn-primary" data-action="confirm-new-day">Archive &amp; Reset</button>
+      </div>`);
+  }
+
+  function openManageModal(sub = manageSubTab) {
+    manageSubTab = sub;
+    let body = '';
+    if (sub === 'habits') {
+      body = `
+        <form class="quick-add" id="manageAddHabitForm">
+          <input class="input" id="mgHabitInput" placeholder="New everyday task...">
+          <button class="btn-primary" type="submit">Add</button>
+        </form>
+        ${state.habits.length ? state.habits.map((h, i) => `
+          <div class="manage-row">
+            <span class="title">${esc(h.name)}</span>
+            <button class="mini-act" data-action="move-habit-up" data-idx="${i}" data-remanage="1">↑</button>
+            <button class="mini-act" data-action="move-habit-down" data-idx="${i}" data-remanage="1">↓</button>
+            <button class="mini-act" data-action="edit-habit" data-id="${esc(h.id)}">✎</button>
+            <button class="mini-act del" data-action="del-habit" data-id="${esc(h.id)}" data-remanage="1">✕</button>
+          </div>`).join('') : `<div class="empty">No habits left. Add one above.</div>`}`;
+    } else if (sub === 'lines') {
+      body = `
+        <form class="quick-add" id="manageAddLineForm">
+          <input class="input" id="mgLineInput" placeholder="New remember line...">
+          <button class="btn-primary" type="submit">Add</button>
+        </form>
+        ${state.rememberLines.length ? state.rememberLines.map((l) => `
+          <div class="manage-row">
+            <span class="title">${esc(l.text)}</span>
+            <button class="mini-act" data-action="edit-line" data-id="${esc(l.id)}">✎</button>
+            <button class="mini-act del" data-action="del-line" data-id="${esc(l.id)}" data-remanage="1">✕</button>
+          </div>`).join('') : `<div class="empty">No remember lines yet.</div>`}`;
+    } else if (sub === 'tags') {
+      body = `
+        <form class="quick-add" id="manageAddTagForm">
+          <input class="input" id="mgTagInput" placeholder="New tag (e.g. Health, Finance)...">
+          <button class="btn-primary" type="submit">Add</button>
+        </form>
+        ${state.tags.map((tag) => `
+          <div class="manage-row">
+            <span class="title">${esc(tag)}</span>
+            <button class="mini-act del" data-action="del-tag" data-tag="${esc(tag)}">✕</button>
+          </div>`).join('')}`;
+    } else {
+      body = `
+        <p style="font-size:12.5px;color:var(--text-2);line-height:1.5;margin-bottom:12px">All updates save automatically in this browser's local storage. Use Export/Import to back up or move data between laptop and phone.</p>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn-primary" style="justify-content:center" data-action="export-json">Export JSON Backup</button>
+          <label class="btn-sm" style="justify-content:center;padding:10px;cursor:pointer">
+            Import JSON Backup
+            <input type="file" id="importJsonInput" accept="application/json" style="display:none">
+          </label>
+          <button class="btn-sm" style="justify-content:center;padding:10px" data-action="load-starter">Restore Starter Template</button>
+          <button class="btn-sm btn-danger" style="justify-content:center;padding:10px" data-action="clear-all">Clear Everything (Start Blank)</button>
+        </div>`;
+    }
+    openModal(`
+      <div class="modal-head"><h3>Manage Mudit Tracker</h3><button class="mini-act" data-action="close-modal">✕</button></div>
+      <div class="modal-tabs">
+        <button class="modal-tab ${sub==='habits'?'active':''}" data-action="manage-tab" data-sub="habits">Habits</button>
+        <button class="modal-tab ${sub==='lines'?'active':''}" data-action="manage-tab" data-sub="lines">Remember Lines</button>
+        <button class="modal-tab ${sub==='tags'?'active':''}" data-action="manage-tab" data-sub="tags">Tags</button>
+        <button class="modal-tab ${sub==='backup'?'active':''}" data-action="manage-tab" data-sub="backup">Backup &amp; Reset</button>
+      </div>
+      ${body}`);
+  }
+
+  // Events
+  document.addEventListener('click', (e) => {
+    const tabBtn = e.target.closest('[data-tab]');
+    if (tabBtn) { activeTab = tabBtn.dataset.tab; render(); return; }
+
+    if (e.target.id === 'modalBackdrop') { closeModal(); return; }
+
+    const el = e.target.closest('[data-action]');
+    if (!el) return;
+    const act = el.dataset.action;
+    const id = el.dataset.id;
+
+    if (act === 'close-modal') { closeModal(); }
+    else if (act === 'toggle-edit') { editMode = !editMode; render(); }
+    else if (act === 'undo' && undoSnapshot) {
+      state = normalize(JSON.parse(undoSnapshot));
+      undoSnapshot = null;
+      save(); render(); showToast('Undone.');
+    }
+    else if (act === 'open-manage') openManageModal('habits');
+    else if (act === 'open-manage-habits') openManageModal('habits');
+    else if (act === 'open-backup') openManageModal('backup');
+    else if (act === 'manage-tab') openManageModal(el.dataset.sub);
+    else if (act === 'new-day') openNewDayModal();
+
+    // Remember lines
+    else if (act === 'prev-line' && state.rememberLines.length) {
+      state.lineIndex = (state.lineIndex - 1 + state.rememberLines.length) % state.rememberLines.length;
+      save(); render();
+    }
+    else if (act === 'next-line' && state.rememberLines.length) {
+      state.lineIndex = (state.lineIndex + 1) % state.rememberLines.length;
+      save(); render();
+    }
+    else if (act === 'add-line') openLineModal('');
+    else if (act === 'edit-line' && id) openLineModal(id);
+    else if ((act === 'del-line' || act === 'del-line-modal') && id) {
+      pushUndo('Remember line removed');
+      state.rememberLines = state.rememberLines.filter((l) => l.id !== id);
+      if (state.lineIndex >= state.rememberLines.length) state.lineIndex = Math.max(0, state.rememberLines.length - 1);
+      save(); render();
+      if (act === 'del-line-modal') closeModal();
+      else if (el.dataset.remanage) openManageModal('lines');
     }
 
-    function showToast(msg, tone = 'slate', allowUndo = false) {
-      const stack = document.getElementById('toastStack');
-      const map = {
-        emerald: 'bg-emerald-600 text-white',
-        indigo: 'bg-indigoMain text-white',
-        amber: 'bg-amber-600 text-white',
-        rose: 'bg-roseMain text-white',
-        slate: 'bg-ink text-white'
+    // Tasks
+    else if (act === 'toggle-task') {
+      const t = state.todayTasks.find((x) => x.id === id);
+      if (!t) return;
+      t.status = t.status === 'Done' ? 'Todo' : 'Done';
+      if (t.status === 'Done') { t.carryOver = false; burstConfetti(el); }
+      save(); render();
+    }
+    else if (act === 'edit-task') openTaskModal(id);
+    else if (act === 'del-task' || act === 'del-task-modal') {
+      pushUndo('Task removed');
+      state.todayTasks = state.todayTasks.filter((t) => t.id !== id);
+      save(); render();
+      if (act === 'del-task-modal') closeModal();
+    }
+    else if (act === 'clear-done-tasks') {
+      pushUndo('Cleared completed tasks');
+      state.todayTasks = state.todayTasks.filter((t) => t.status !== 'Done');
+      save(); render();
+    }
+    else if (act === 'task-to-noted') {
+      const idx = state.todayTasks.findIndex((t) => t.id === id);
+      if (idx === -1) return;
+      const [t] = state.todayTasks.splice(idx, 1);
+      state.notedTasks.unshift({ id: uid('N'), title: t.title, tag: t.tag, priority: 'Medium', createdDate: todayISO() });
+      save(); render(); showToast('Moved to Noted');
+    }
+    else if (act === 'move-task-up') {
+      const i = Number(el.dataset.idx);
+      if (i > 0) { [state.todayTasks[i-1], state.todayTasks[i]] = [state.todayTasks[i], state.todayTasks[i-1]]; save(); render(); }
+    }
+    else if (act === 'move-task-down') {
+      const i = Number(el.dataset.idx);
+      if (i < state.todayTasks.length - 1) { [state.todayTasks[i+1], state.todayTasks[i]] = [state.todayTasks[i], state.todayTasks[i+1]]; save(); render(); }
+    }
+    else if (act === 'confirm-swap') {
+      const outId = el.dataset.out;
+      const outIdx = state.todayTasks.findIndex((t) => t.id === outId);
+      if (outIdx !== -1) {
+        const [removed] = state.todayTasks.splice(outIdx, 1);
+        state.notedTasks.unshift({ id: uid('N'), title: removed.title, tag: removed.tag, priority: 'Medium', createdDate: todayISO() });
+      }
+      if (el.dataset.from) state.notedTasks = state.notedTasks.filter((n) => n.id !== el.dataset.from);
+      state.todayTasks.push({ id: uid('T'), title: el.dataset.title, status: 'Todo', tag: el.dataset.tag, parentGoalId: el.dataset.goal || '', date: todayISO(), carryOver: false });
+      save(); closeModal(); activeTab = 'today'; render(); showToast('Swapped into Today');
+    }
+    else if (act === 'save-overflow-noted') {
+      state.notedTasks.unshift({ id: uid('N'), title: el.dataset.title, tag: el.dataset.tag, priority: 'High', createdDate: todayISO() });
+      save(); closeModal(); render(); showToast('Saved to Noted');
+    }
+
+    // Habits
+    else if (act === 'add-habit') openHabitModal('');
+    else if (act === 'edit-habit') openHabitModal(id);
+    else if (act === 'del-habit' || act === 'del-habit-modal') {
+      pushUndo('Everyday task removed');
+      state.habits = state.habits.filter((h) => h.id !== id);
+      save(); render();
+      if (act === 'del-habit-modal') closeModal();
+      else if (el.dataset.remanage) openManageModal('habits');
+    }
+    else if (act === 'toggle-habit' || act === 'toggle-habit-day') {
+      const h = state.habits.find((x) => x.id === id);
+      if (!h) return;
+      const di = act === 'toggle-habit' ? 6 : Number(el.dataset.day);
+      h.days[di] = !h.days[di];
+      const st = calcStreaks(h.days, h.bestStreak);
+      h.currentStreak = st.current; h.bestStreak = st.best;
+      if (di === 6 && h.days[6]) burstConfetti(el);
+      save(); render();
+    }
+    else if (act === 'move-habit-up') {
+      const i = Number(el.dataset.idx);
+      if (i > 0) { [state.habits[i-1], state.habits[i]] = [state.habits[i], state.habits[i-1]]; save(); render(); if (el.dataset.remanage) openManageModal('habits'); }
+    }
+    else if (act === 'move-habit-down') {
+      const i = Number(el.dataset.idx);
+      if (i < state.habits.length - 1) { [state.habits[i+1], state.habits[i]] = [state.habits[i], state.habits[i+1]]; save(); render(); if (el.dataset.remanage) openManageModal('habits'); }
+    }
+
+    // Noted
+    else if (act === 'filter-noted-tag') { notedFilterTag = el.dataset.val; render(); }
+    else if (act === 'edit-noted') openNotedModal(id);
+    else if (act === 'del-noted' || act === 'del-noted-modal') {
+      pushUndo('Note deleted');
+      state.notedTasks = state.notedTasks.filter((n) => n.id !== id);
+      save(); render();
+      if (act === 'del-noted-modal') closeModal();
+    }
+    else if (act === 'promote-noted') {
+      const n = state.notedTasks.find((x) => x.id === id);
+      if (!n) return;
+      if (activeTodayCount() >= MAX_TODAY) {
+        openSwapModal({ title: n.title, tag: n.tag, parentGoalId: '' }, n.id);
+      } else {
+        state.notedTasks = state.notedTasks.filter((x) => x.id !== id);
+        state.todayTasks.push({ id: uid('T'), title: n.title, status: 'Todo', tag: n.tag, parentGoalId: '', date: todayISO(), carryOver: false });
+        save(); activeTab = 'today'; render(); showToast('Moved to Today');
+      }
+    }
+
+    // Goals
+    else if (act === 'add-goal') openGoalModal('', el.dataset.horizon || 'Short-Term');
+    else if (act === 'edit-goal') openGoalModal(id);
+    else if (act === 'del-goal' || act === 'del-goal-modal') {
+      pushUndo('Goal deleted');
+      state.goals = state.goals.filter((g) => g.id !== id);
+      state.goals.forEach((g) => { if (g.parentGoalId === id) g.parentGoalId = ''; });
+      state.todayTasks.forEach((t) => { if (t.parentGoalId === id) t.parentGoalId = ''; });
+      save(); render();
+      if (act === 'del-goal-modal') closeModal();
+    }
+
+    // Skills
+    else if (act === 'add-skill') openSkillModal('');
+    else if (act === 'edit-skill') openSkillModal(id);
+    else if (act === 'del-skill' || act === 'del-skill-modal') {
+      pushUndo('Skill removed');
+      state.skills = state.skills.filter((s) => s.id !== id);
+      save(); render();
+      if (act === 'del-skill-modal') closeModal();
+    }
+    else if (act === 'cycle-skill') {
+      const s = state.skills.find((x) => x.id === id);
+      if (!s) return;
+      const order = ['To Learn', 'Learning', 'Done'];
+      s.status = order[(order.indexOf(s.status) + 1) % order.length];
+      if (s.status === 'Done') burstConfetti(el);
+      save(); render();
+    }
+
+    // Log / Tags / Day Reset / Backup
+    else if (act === 'del-log') {
+      pushUndo('Log entry removed');
+      state.dailyLog.splice(Number(el.dataset.idx), 1);
+      save(); render();
+    }
+    else if (act === 'del-tag') {
+      if (state.tags.length <= 1) { showToast('Keep at least one tag'); return; }
+      pushUndo('Tag removed');
+      state.tags = state.tags.filter((t) => t !== el.dataset.tag);
+      save(); render(); openManageModal('tags');
+    }
+    else if (act === 'confirm-new-day') {
+      pushUndo('Archived day and reset habits');
+      const hd = state.habits.filter((h) => h.days[6]).length;
+      const th = state.habits.length;
+      const td = state.todayTasks.filter((t) => t.status === 'Done').length;
+      const denom = Math.max(1, state.todayTasks.length + th);
+      const pct = state.todayTasks.length + th === 0 ? 0 : Math.round(((td + hd) / denom) * 100);
+      state.dailyLog.push({ date: todayISO(), habitsDone: hd, totalHabits: th, tasksDone: td, pct });
+      state.habits.forEach((h) => {
+        h.days.push(false);
+        if (h.days.length > 7) h.days.shift();
+        const st = calcStreaks(h.days, h.bestStreak);
+        h.currentStreak = st.current; h.bestStreak = st.best;
+      });
+      state.todayTasks = state.todayTasks
+        .filter((t) => t.status !== 'Done')
+        .map((t) => ({ ...t, carryOver: true }));
+      state.currentDate = todayISO();
+      save(); closeModal(); render();
+    }
+    else if (act === 'export-json') {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'mudit-tracker-backup-' + todayISO() + '.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup downloaded');
+    }
+    else if (act === 'load-starter') {
+      pushUndo('Restored starter template');
+      state = starterData();
+      save(); closeModal(); render();
+    }
+    else if (act === 'clear-all') {
+      pushUndo('Cleared all data');
+      state = blankData();
+      save(); closeModal(); render();
+    }
+  });
+
+  document.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fid = e.target.id;
+    if (fid === 'addTodayForm') {
+      const title = document.getElementById('newTaskTitle').value.trim();
+      if (!title) return;
+      const tag = document.getElementById('newTaskTag').value;
+      const parentGoalId = document.getElementById('newTaskGoal').value;
+      if (activeTodayCount() >= MAX_TODAY) {
+        openSwapModal({ title, tag, parentGoalId }, '');
+        return;
+      }
+      state.todayTasks.push({ id: uid('T'), title, status: 'Todo', tag, parentGoalId, date: todayISO(), carryOver: false });
+      save(); render();
+    }
+    else if (fid === 'addNotedForm') {
+      const title = document.getElementById('newNotedTitle').value.trim();
+      if (!title) return;
+      state.notedTasks.unshift({
+        id: uid('N'), title,
+        tag: document.getElementById('newNotedTag').value,
+        priority: document.getElementById('newNotedPri').value,
+        createdDate: todayISO()
+      });
+      save(); render(); showToast('Saved to Noted');
+    }
+    else if (fid === 'editTaskForm') {
+      const t = state.todayTasks.find((x) => x.id === e.target.dataset.id);
+      if (t) {
+        t.title = document.getElementById('mTaskTitle').value.trim() || t.title;
+        t.tag = document.getElementById('mTaskTag').value;
+        t.parentGoalId = document.getElementById('mTaskGoal').value;
+        save();
+      }
+      closeModal(); render();
+    }
+    else if (fid === 'habitForm') {
+      const name = document.getElementById('mHabitName').value.trim();
+      if (!name) return;
+      const id = e.target.dataset.id;
+      if (id) {
+        const h = state.habits.find((x) => x.id === id);
+        if (h) h.name = name;
+      } else {
+        state.habits.push({ id: uid('H'), name, days: [false,false,false,false,false,false,false], currentStreak: 0, bestStreak: 0 });
+      }
+      save(); closeModal(); render();
+    }
+    else if (fid === 'manageAddHabitForm') {
+      const name = document.getElementById('mgHabitInput').value.trim();
+      if (!name) return;
+      state.habits.push({ id: uid('H'), name, days: [false,false,false,false,false,false,false], currentStreak: 0, bestStreak: 0 });
+      save(); render(); openManageModal('habits');
+    }
+    else if (fid === 'lineForm') {
+      const text = document.getElementById('mLineText').value.trim();
+      if (!text) return;
+      const id = e.target.dataset.id;
+      if (id) {
+        const l = state.rememberLines.find((x) => x.id === id);
+        if (l) l.text = text;
+      } else {
+        state.rememberLines.push({ id: uid('L'), text });
+        state.lineIndex = state.rememberLines.length - 1;
+      }
+      save(); closeModal(); render();
+    }
+    else if (fid === 'manageAddLineForm') {
+      const text = document.getElementById('mgLineInput').value.trim();
+      if (!text) return;
+      state.rememberLines.push({ id: uid('L'), text });
+      save(); render(); openManageModal('lines');
+    }
+    else if (fid === 'manageAddTagForm') {
+      const t = document.getElementById('mgTagInput').value.trim();
+      if (!t || state.tags.includes(t)) return;
+      state.tags.push(t);
+      save(); render(); openManageModal('tags');
+    }
+    else if (fid === 'editNotedForm') {
+      const n = state.notedTasks.find((x) => x.id === e.target.dataset.id);
+      if (n) {
+        n.title = document.getElementById('mNotedTitle').value.trim() || n.title;
+        n.tag = document.getElementById('mNotedTag').value;
+        n.priority = document.getElementById('mNotedPri').value;
+        save();
+      }
+      closeModal(); render();
+    }
+    else if (fid === 'goalForm') {
+      const title = document.getElementById('mGoalTitle').value.trim();
+      if (!title) return;
+      const id = e.target.dataset.id;
+      const data = {
+        title,
+        horizon: document.getElementById('mGoalHorizon').value,
+        parentGoalId: document.getElementById('mGoalHorizon').value === 'Short-Term' ? document.getElementById('mGoalParent').value : '',
+        progress: Math.max(0, Math.min(100, Number(document.getElementById('mGoalPct').value) || 0)),
+        targetDate: document.getElementById('mGoalDate').value
       };
-      const el = document.createElement('div');
-      el.className = `pointer-events-auto flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl shadow-elevated text-xs font-bold ${map[tone] || map.slate}`;
-      el.innerHTML = `<span>${escapeHtml(msg)}</span>${allowUndo ? `<button onclick="undoAction(); this.parentElement.remove();" class="px-2 py-0.5 rounded-lg bg-white/25 hover:bg-white/35 text-[10.5px] font-extrabold">Undo</button>` : ''}`;
-      stack.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity 0.2s ease';
-        setTimeout(() => el.remove(), 220);
-      }, 3200);
+      if (id) {
+        const g = state.goals.find((x) => x.id === id);
+        if (g) Object.assign(g, data);
+      } else {
+        state.goals.push({ id: uid(data.horizon === 'Long-Term' ? 'G-LT' : 'G-ST'), ...data });
+      }
+      save(); closeModal(); render();
     }
+    else if (fid === 'skillForm') {
+      const name = document.getElementById('mSkillName').value.trim();
+      if (!name) return;
+      const id = e.target.dataset.id;
+      const data = {
+        name,
+        category: document.getElementById('mSkillCat').value,
+        status: document.getElementById('mSkillStatus').value,
+        proofUrl: document.getElementById('mSkillUrl').value.trim()
+      };
+      if (id) {
+        const s = state.skills.find((x) => x.id === id);
+        if (s) Object.assign(s, data);
+      } else {
+        state.skills.push({ id: uid('S'), ...data });
+      }
+      save(); closeModal(); render();
+    }
+  });
 
-    // ==================== BOOT ====================
-    switchTab(state.activeTab || 'today');
-    renderAll();
-    initCloudSync();
-  </script>
+  document.addEventListener('input', (e) => {
+    if (e.target.id === 'notedSearchInput') {
+      notedSearch = e.target.value;
+      const pos = e.target.selectionStart;
+      render();
+      const inp = document.getElementById('notedSearchInput');
+      if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+    } else if (e.target.dataset.action === 'slide-goal') {
+      const g = state.goals.find((x) => x.id === e.target.dataset.id);
+      if (g) {
+        g.progress = Number(e.target.value);
+        const lbl = document.getElementById('gPct-' + g.id);
+        if (lbl) lbl.textContent = g.progress + '% complete';
+        save();
+      }
+    }
+  });
+
+  document.addEventListener('change', (e) => {
+    if (e.target.id === 'notedPriFilter') { notedFilterPri = e.target.value; render(); }
+    else if (e.target.dataset.action === 'slide-goal') { render(); }
+    else if (e.target.id === 'importJsonInput' && e.target.files[0]) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          pushUndo('Imported backup');
+          state = normalize(parsed);
+          save(); closeModal(); render();
+        } catch (err) {
+          showToast('Invalid JSON file');
+        }
+      };
+      reader.readAsText(e.target.files[0]);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  render();
+})();
+</script>
 </body>
 </html>
