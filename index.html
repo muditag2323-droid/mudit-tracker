@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F8F9FB" />
+  <title>Mudit Tracker — Personal Dashboard</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            canvas: '#F8F9FB',
+            surface: '#FFFFFF',
+            borderSubtle: '#E6E9EF',
+            ink: '#111827',
+            muted: '#64748B',
+            emeraldMain: '#059669',
+            emeraldSoft: '#ECFDF5',
+            indigoMain: '#4F46E5',
+            indigoSoft: '#EEF2FF',
+            amberMain: '#D97706',
+            amberSoft: '#FFFBEB',
+            roseMain: '#E11D48',
+            roseSoft: '#FFF1F2',
+          },
+          boxShadow: {
+            card: '0 2px 10px -3px rgba(17, 24, 39, 0.05), 0 1px 2px rgba(17, 24, 39, 0.03)',
+            elevated: '0 18px 40px -12px rgba(17, 24, 39, 0.14)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F8F9FB;
+      color: #111827;
+      overflow-x: hidden;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Smooth view transition */
+    @keyframes fadeLift {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-enter {
+      animation: fadeLift 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Check pop animation */
+    @keyframes checkPop {
+      0% { transform: scale(1); }
+      35% { transform: scale(0.84); }
+      70% { transform: scale(1.16); }
+      100% { transform: scale(1); }
+    }
+    .check-pop {
+      animation: checkPop 0.25s ease-out;
+    }
+
+    /* Custom range slider for Short-Term Goals */
+    input[type="range"].goal-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      outline: none;
+    }
+    input[type="range"].goal-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #4F46E5;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.4);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    input[type="range"].goal-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.14);
+    }
+    input[type="range"].goal-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #4F46E5;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.4);
+      cursor: pointer;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 80;
+    }
+
+    .safe-pb {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-canvas text-ink">
+
+  <!-- Global Confetti Canvas -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Toast Stack -->
+  <div id="toastStack" class="fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto md:w-96 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- ==================== DESKTOP / MOBILE TOP NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-borderSubtle">
+    <div class="max-w-[1180px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Brand + Live Sync Pill -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigoMain text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-[17px] font-extrabold tracking-tight text-ink truncate">Mudit Tracker</h1>
+            <span id="syncStatusPill" class="inline-flex items-center gap-1.5 text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-muted border border-borderSubtle shrink-0">
+              <span id="syncStatusDot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+              <span id="syncStatusText">Local Only</span>
+            </span>
+          </div>
+          <p class="hidden sm:block text-[11px] font-medium text-muted leading-none mt-0.5">Personal Focus &amp; Growth OS</p>
+        </div>
+      </div>
+
+      <!-- Desktop Center Nav (Hidden on Mobile) -->
+      <nav class="hidden md:flex items-center gap-1 bg-canvas p-1 rounded-xl border border-borderSubtle">
+        <button id="deskNav-today" onclick="switchTab('today')" class="px-4 py-1.5 rounded-lg text-xs font-bold transition bg-white text-indigoMain shadow-sm">
+          Today
+        </button>
+        <button id="deskNav-noted" onclick="switchTab('noted')" class="px-4 py-1.5 rounded-lg text-xs font-bold transition text-muted hover:text-ink flex items-center gap-1.5">
+          <span>Noted</span>
+          <span id="deskNotedBadge" class="text-[10px] font-extrabold px-1.5 py-0.2 rounded-full bg-amberSoft text-amberMain border border-amber-200 tabular-nums">2</span>
+        </button>
+        <button id="deskNav-goals" onclick="switchTab('goals')" class="px-4 py-1.5 rounded-lg text-xs font-bold transition text-muted hover:text-ink">
+          Goals &amp; Skills
+        </button>
+      </nav>
+
+      <!-- Right Header Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openNewDayModal()" title="New Day / Reset"
+          class="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-amberSoft hover:bg-amber-100 border border-amber-200 text-amberMain text-xs font-bold transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <span>New Day</span>
+        </button>
+
+        <!-- More / Tools Menu Button -->
+        <button onclick="openToolsModal()" aria-label="More tools and settings"
+          class="w-10 h-10 rounded-xl bg-surface hover:bg-slate-50 border border-borderSubtle text-slate-700 flex items-center justify-center transition active:scale-95">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main class="flex-1 w-full max-w-[1180px] mx-auto px-4 sm:px-6 py-5 sm:py-7 pb-24 md:pb-10">
+
+    <!-- ==================== VIEW 1: TODAY (30-SECOND CHECK-IN) ==================== -->
+    <section id="view-today" class="space-y-6 view-enter">
+
+      <!-- Top Greeting & Rotating Remember Line Banner -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <!-- Greeting + Completion Ring Card -->
+        <div class="lg:col-span-5 bg-surface border border-borderSubtle rounded-2xl p-5 shadow-card flex items-center justify-between gap-4">
+          <div class="min-w-0">
+            <p id="greetingDate" class="text-xs font-semibold text-muted tabular-nums">Friday, Jan 1, 2027</p>
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-ink mt-1">Good morning, Mudit</h2>
+            <p id="greetingSummary" class="text-xs text-muted mt-1.5 tabular-nums">0 of 7 completed today</p>
+            <button onclick="openNewDayModal()" class="sm:hidden mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amberSoft border border-amber-200 text-amberMain text-[11px] font-bold">
+              New Day Reset
+            </button>
+          </div>
+
+          <!-- Animated Daily Completion SVG Ring -->
+          <div class="relative w-20 h-20 flex items-center justify-center shrink-0">
+            <svg class="w-20 h-20 -rotate-90" viewBox="0 0 36 36">
+              <path class="text-slate-100" stroke="currentColor" stroke-width="3.6" fill="none"
+                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+              <path id="dailyRingArc" class="text-emeraldMain transition-all duration-500 ease-out" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" fill="none"
+                stroke-dasharray="0, 100"
+                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+            </svg>
+            <div class="absolute flex flex-col items-center">
+              <span id="dailyRingPct" class="text-sm font-extrabold text-ink tabular-nums">0%</span>
+              <span class="text-[9px] font-bold uppercase tracking-wider text-muted">Done</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rotating Remember / Anchor Line Spotlight Card -->
+        <div class="lg:col-span-7 bg-amberSoft border border-amber-200/80 rounded-2xl p-5 shadow-card flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-white text-amberMain shadow-sm flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+              </span>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800">Remember / Anchor Line</span>
+              <span id="anchorCounter" class="text-[11px] font-bold text-amber-700/80 tabular-nums">1 / 3</span>
+            </div>
+
+            <div class="flex items-center gap-1">
+              <button onclick="prevAnchorLine()" aria-label="Previous reminder" class="w-8 h-8 rounded-lg bg-white hover:bg-amber-100 border border-amber-200 text-amber-800 flex items-center justify-center transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+              </button>
+              <button onclick="nextAnchorLine()" aria-label="Next reminder" class="w-8 h-8 rounded-lg bg-white hover:bg-amber-100 border border-amber-200 text-amber-800 flex items-center justify-center transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </button>
+              <button onclick="openRememberModal()" class="h-8 px-2.5 rounded-lg bg-white hover:bg-amber-100 border border-amber-200 text-amber-800 text-[11px] font-bold transition">
+                + Add Line
+              </button>
+            </div>
+          </div>
+
+          <p id="anchorSpotlightText" class="text-base sm:text-lg font-bold text-slate-900 leading-snug">
+            “Solve before you pitch.”
+          </p>
+        </div>
+      </div>
+
+      <!-- Spacious 2-Column Dashboard Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+
+        <!-- LEFT COLUMN: Top 3–4 Priorities -->
+        <div class="bg-surface border border-borderSubtle rounded-2xl p-5 shadow-card space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-base font-extrabold text-ink">Top 3–4 Priorities</h3>
+                <span id="activeCapBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigoSoft text-indigoMain border border-indigo-200/70 tabular-nums">2 / 4 active</span>
+              </div>
+              <p class="text-xs text-muted mt-0.5">Hard-capped at 4 active tasks to protect focus.</p>
+            </div>
+          </div>
+
+          <!-- Inline + Add Priority Form -->
+          <form onsubmit="handleInlinePrioritySubmit(event)" class="bg-canvas border border-borderSubtle rounded-xl p-3 space-y-2.5">
+            <input id="inlinePrioTitle" type="text" placeholder="Add a priority for today..."
+              class="w-full min-h-[44px] px-3.5 rounded-xl bg-white border border-borderSubtle focus:border-indigoMain focus:outline-none text-sm font-medium text-ink placeholder-slate-400" />
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <select id="inlinePrioTag" class="sm:col-span-4 min-h-[42px] px-3 rounded-xl bg-white border border-borderSubtle text-xs font-semibold text-ink focus:outline-none focus:border-indigoMain">
+                <option value="Skill">Skill</option>
+                <option value="Career">Career</option>
+                <option value="Startup">Startup</option>
+                <option value="Personal">Personal</option>
+              </select>
+              <select id="inlinePrioGoal" class="sm:col-span-5 min-h-[42px] px-3 rounded-xl bg-white border border-borderSubtle text-xs font-semibold text-ink focus:outline-none focus:border-indigoMain"></select>
+              <button type="submit" class="sm:col-span-3 min-h-[42px] rounded-xl bg-indigoMain hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
+                + Add
+              </button>
+            </div>
+          </form>
+
+          <!-- Priorities List -->
+          <div id="todayTasksList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- RIGHT COLUMN: Everyday Same Tasks (Habits) -->
+        <div class="bg-surface border border-borderSubtle rounded-2xl p-5 shadow-card space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-base font-extrabold text-ink">Everyday Same Tasks</h3>
+              <p class="text-xs text-muted mt-0.5">Tap any past dot to fix a streak day.</p>
+            </div>
+            <button onclick="openAddHabitModal()" class="h-9 px-3 rounded-xl bg-emeraldSoft hover:bg-emerald-100 border border-emerald-200 text-emeraldMain text-xs font-bold transition active:scale-95 shrink-0">
+              + Add Habit
+            </button>
+          </div>
+
+          <!-- Compact Habit Progress Bar -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] font-bold">
+              <span class="text-muted">Daily Habit Progress</span>
+              <span id="habitProgressLabel" class="text-emeraldMain tabular-nums">0 / 5 (0%)</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div id="habitProgressBar" class="h-full rounded-full bg-emeraldMain transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Habits List -->
+          <div id="habitsList" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: NOTED (PENDING / SOMEDAY BACKLOG) ==================== -->
+    <section id="view-noted" class="hidden space-y-5 view-enter">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-ink">Noted &amp; Pending Backlog</h2>
+          <p class="text-xs sm:text-sm text-muted mt-1">Important ideas, explorations, and someday tasks. Promote any card to Today in one tap when focus opens up.</p>
+        </div>
+        <span id="notedCountSummary" class="text-xs font-bold px-3 py-1 rounded-full bg-amberSoft text-amberMain border border-amber-200 self-start sm:self-auto tabular-nums">2 items</span>
+      </div>
+
+      <!-- Inline + Add Note / Task Bar -->
+      <form onsubmit="handleInlineNotedSubmit(event)" class="bg-surface border border-borderSubtle rounded-2xl p-4 shadow-card grid grid-cols-1 md:grid-cols-12 gap-2.5">
+        <input id="notedInputTitle" type="text" placeholder="Write an idea or pending task to explore later..."
+          class="md:col-span-6 min-h-[44px] px-3.5 rounded-xl bg-canvas border border-borderSubtle focus:border-indigoMain focus:bg-white focus:outline-none text-sm font-medium text-ink placeholder-slate-400" />
+        <select id="notedInputTag" class="md:col-span-2 min-h-[44px] px-3 rounded-xl bg-canvas border border-borderSubtle text-xs font-semibold text-ink focus:outline-none focus:border-indigoMain">
+          <option value="Startup">Startup</option>
+          <option value="Skill">Skill</option>
+          <option value="Career">Career</option>
+          <option value="Personal">Personal</option>
+        </select>
+        <select id="notedInputPriority" class="md:col-span-2 min-h-[44px] px-3 rounded-xl bg-canvas border border-borderSubtle text-xs font-semibold text-ink focus:outline-none focus:border-indigoMain">
+          <option value="High">High Priority</option>
+          <option value="Medium" selected>Medium Priority</option>
+          <option value="Low">Low Priority</option>
+        </select>
+        <button type="submit" class="md:col-span-2 min-h-[44px] rounded-xl bg-indigoMain hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
+          + Add Note / Task
+        </button>
+      </form>
+
+      <!-- Filter Chips + Search Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div id="notedFilterBar" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+        <div class="relative w-full sm:w-64">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input id="notedSearchInput" type="text" placeholder="Search noted tasks..." oninput="renderNoted()"
+            class="w-full min-h-[40px] pl-9 pr-3 rounded-xl bg-surface border border-borderSubtle focus:border-indigoMain focus:outline-none text-xs font-medium text-ink" />
+        </div>
+      </div>
+
+      <!-- Noted Cards Grid -->
+      <div id="notedGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: GOALS & SKILLS ==================== -->
+    <section id="view-goals" class="hidden space-y-8 view-enter">
+      <!-- Top Section: Goals -->
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-ink">Goals &amp; Horizon</h2>
+            <p class="text-xs sm:text-sm text-muted mt-1">Slide any Short-Term Goal to auto-update its linked Long-Term Goal in real time.</p>
+          </div>
+          <button onclick="openGoalModal()" class="self-start sm:self-auto min-h-[42px] px-4 rounded-xl bg-indigoMain hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
+            + Add Goal
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Long-Term Goals -->
+          <div class="lg:col-span-5 space-y-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-indigoMain">Long-Term Goals (1–5 Years)</h3>
+            <div id="longTermGoalsList" class="space-y-3"></div>
+          </div>
+
+          <!-- Short-Term Goals -->
+          <div class="lg:col-span-7 space-y-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Short-Term Goals (30–90 Days)</h3>
+            <div id="shortTermGoalsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Section: Skill Tree -->
+      <div class="bg-surface border border-borderSubtle rounded-2xl p-5 shadow-card space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-extrabold text-ink">Skill Tree</h3>
+            <p class="text-xs text-muted mt-0.5">Track progress and attach Proof of Work links for every skill.</p>
+          </div>
+          <button onclick="openAddSkillModal()" class="self-start sm:self-auto min-h-[40px] px-3.5 rounded-xl bg-emeraldSoft hover:bg-emerald-100 border border-emerald-200 text-emeraldMain text-xs font-bold transition active:scale-95">
+            + Add Skill
+          </button>
+        </div>
+
+        <!-- Skill Category Filter Pills -->
+        <div id="skillFilterPills" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+
+        <!-- Categorized Skills Container -->
+        <div id="skillsContainer" class="space-y-6"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MOBILE FIXED BOTTOM NAV BAR ==================== -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-borderSubtle px-3 pt-1.5 safe-pb">
+    <div class="grid grid-cols-3 gap-1">
+      <button id="mobNav-today" onclick="switchTab('today')" class="min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-indigoMain bg-indigoSoft transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+        </svg>
+        <span class="text-[11px] font-bold">Today</span>
+      </button>
+
+      <button id="mobNav-noted" onclick="switchTab('noted')" class="relative min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-muted hover:text-ink transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+        </svg>
+        <span class="text-[11px] font-bold">Noted</span>
+        <span id="mobNotedBadge" class="absolute top-1 right-6 text-[9.5px] font-extrabold px-1.5 rounded-full bg-amberMain text-white tabular-nums">2</span>
+      </button>
+
+      <button id="mobNav-goals" onclick="switchTab('goals')" class="min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-muted hover:text-ink transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+        </svg>
+        <span class="text-[11px] font-bold">Goals</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAL: 4/4 CAP SMART SWAP ==================== -->
+  <div id="swapModal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4" onclick="closeModal('swapModal')">
+    <div class="w-full max-w-md bg-white rounded-2xl p-5 shadow-elevated space-y-4 border border-borderSubtle" onclick="event.stopPropagation()">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-roseSoft text-roseMain border border-rose-200">4 / 4 Active Cap Reached</span>
+          <h3 class="text-base font-extrabold text-ink mt-1.5">Swap a task or save to Noted</h3>
+          <p id="swapIncomingLabel" class="text-xs text-muted mt-0.5"></p>
+        </div>
+        <button onclick="closeModal('swapModal')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div id="swapCandidatesContainer" class="space-y-2 max-h-60 overflow-y-auto"></div>
+
+      <div class="flex gap-2 pt-1">
+        <button onclick="closeModal('swapModal')" class="flex-1 min-h-[42px] rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Cancel</button>
+        <button id="swapSaveNotedBtn" onclick="saveSwapIncomingToNoted()" class="flex-1 min-h-[42px] rounded-xl bg-amberMain hover:bg-amber-700 text-xs font-bold text-white">Save to Noted Instead</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD HABIT ==================== -->
+  <div id="habitModal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4" onclick="closeModal('habitModal')">
+    <div class="w-full max-w-sm bg-white rounded-2xl p-5 shadow-elevated space-y-3.5 border border-borderSubtle" onclick="event.stopPropagation()">
+      <h3 class="text-base font-extrabold text-ink">Add Daily Habit</h3>
+      <input id="newHabitNameInput" type="text" placeholder="e.g., Read 20 pages" class="w-full min-h-[44px] px-3.5 rounded-xl bg-canvas border border-borderSubtle focus:border-emeraldMain focus:bg-white focus:outline-none text-sm font-medium" onkeydown="if(event.key==='Enter') saveNewHabit()" />
+      <div class="flex gap-2">
+        <button onclick="closeModal('habitModal')" class="flex-1 min-h-[42px] rounded-xl bg-slate-100 text-xs font-bold text-slate-700">Cancel</button>
+        <button onclick="saveNewHabit()" class="flex-1 min-h-[42px] rounded-xl bg-emeraldMain hover:bg-emerald-700 text-xs font-bold text-white">Add Habit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD GOAL ==================== -->
+  <div id="goalModal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4" onclick="closeModal('goalModal')">
+    <div class="w-full max-w-md bg-white rounded-2xl p-5 shadow-elevated space-y-3.5 border border-borderSubtle" onclick="event.stopPropagation()">
+      <h3 class="text-base font-extrabold text-ink">Add Goal</h3>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="goalHorizST" onclick="setGoalHorizonDraft('Short-Term')" class="min-h-[42px] rounded-xl bg-indigoSoft border-2 border-indigoMain text-xs font-bold text-indigoMain">Short-Term</button>
+        <button type="button" id="goalHorizLT" onclick="setGoalHorizonDraft('Long-Term')" class="min-h-[42px] rounded-xl bg-canvas border border-borderSubtle text-xs font-bold text-muted">Long-Term</button>
+      </div>
+      <input id="goalTitleInput" type="text" placeholder="Goal title..." class="w-full min-h-[44px] px-3.5 rounded-xl bg-canvas border border-borderSubtle focus:border-indigoMain focus:bg-white focus:outline-none text-sm font-medium" />
+      <div id="goalParentRow">
+        <label class="block text-[11px] font-bold uppercase tracking-wider text-muted mb-1">Parent Long-Term Goal</label>
+        <select id="goalParentSelect" class="w-full min-h-[42px] px-3 rounded-xl bg-canvas border border-borderSubtle text-xs font-semibold text-ink"></select>
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold uppercase tracking-wider text-muted mb-1">Target Date</label>
+        <input id="goalDateInput" type="date" value="2027-06-30" class="w-full min-h-[42px] px-3 rounded-xl bg-canvas border border-borderSubtle text-xs font-semibold text-ink" />
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button onclick="closeModal('goalModal')" class="flex-1 min-h-[42px] rounded-xl bg-slate-100 text-xs font-bold text-slate-700">Cancel</button>
+        <button onclick="saveNewGoal()" class="flex-1 min-h-[42px] rounded-xl bg-indigoMain hover:bg-indigo-700 text-xs font-bold text-white">Create Goal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD SKILL ==================== -->
+  <div id="skillModal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4" onclick="closeModal('skillModal')">
+    <div class="w-full max-w-md bg-white rounded-2xl p-5 shadow-elevated space-y-3.5 border border-borderSubtle" onclick="event.stopPropagation()">
+      <h3 class="text-base font-extrabold text-ink">Add Skill</h3>
+      <input id="skillNameInput" type="text" placeholder="Skill name (e.g., Data Visualization)" class="w-full min-h-[44px] px-3.5 rounded-xl bg-canvas border border-borderSubtle focus:border-indigoMain focus:bg-white focus:outline-none text-sm font-medium" />
+      <select id="skillCategoryInput" class="w-full min-h-[42px] px-3 rounded-xl bg-canvas border border-borderSubtle text-xs font-semibold text-ink">
+        <option value="Hard / Technical">Hard / Technical</option>
+        <option value="Business & Domain">Business &amp; Domain</option>
+        <option value="Soft / Leverage">Soft / Leverage</option>
+      </select>
+      <input id="skillProofInput" type="url" placeholder="Optional Proof of Work URL (https://...)" class="w-full min-h-[42px] px-3.5 rounded-xl bg-canvas border border-borderSubtle focus:border-indigoMain focus:bg-white focus:outline-none text-xs font-medium" />
+      <div class="flex gap-2 pt-1">
+        <button onclick="closeModal('skillModal')" class="flex-1 min-h-[42px] rounded-xl bg-slate-100 text-xs font-bold text-slate-700">Cancel</button>
+        <button onclick="saveNewSkill()" class="flex-1 min-h-[42px] rounded-xl bg-emeraldMain hover:bg-emerald-700 text-xs font-bold text-white">Add Skill</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: MANAGE REMEMBER LINES ==================== -->
+  <div id="rememberModal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4" onclick="closeModal('rememberModal')">
+    <div class="w-full max-w-md bg-white rounded-2xl p-5 shadow-elevated space-y-3.5 border border-borderSubtle max-h-[85vh] flex flex-col" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between shrink-0">
+        <h3 class="text-base font-extrabold text-ink">Manage Remember Lines</h3>
+        <button onclick="closeModal('rememberModal')" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="flex gap-2 shrink-0">
+        <input id="rememberInput" type="text" placeholder="Add a grounding rule or reminder..." class="flex-1 min-h-[42px] px-3.5 rounded-xl bg-canvas border border-borderSubtle focus:border-amberMain focus:bg-white focus:outline-none text-xs font-medium" onkeydown="if(event.key==='Enter') addRememberLine()" />
+        <button onclick="addRememberLine()" class="px-4 min-h-[42px] rounded-xl bg-amberMain hover:bg-amber-700 text-white text-xs font-bold">Add</button>
+      </div>
+      <div id="rememberList" class="flex-1 overflow-y-auto space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: NEW DAY / RESET ==================== -->
+  <div id="newDayModal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4" onclick="closeModal('newDayModal')">
+    <div class="w-full max-w-sm bg-white rounded-2xl p-5 shadow-elevated space-y-4 border border-borderSubtle" onclick="event.stopPropagation()">
+      <div class="w-11 h-11 rounded-2xl bg-amberSoft text-amberMain flex items-center justify-center">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+      </div>
+      <div>
+        <h3 class="text-base font-extrabold text-ink">Start New Day / Reset?</h3>
+        <p class="text-xs text-muted mt-1 leading-relaxed">
+          Archives today into <strong>Daily History Log</strong>, rolls every habit's 7-day dot strip forward and resets checkboxes (keeping streaks for checked habits), clears Done priorities, and flags unfinished tasks as <strong>Carry-Over</strong>.
+        </p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="closeModal('newDayModal')" class="flex-1 min-h-[42px] rounded-xl bg-slate-100 text-xs font-bold text-slate-700">Cancel</button>
+        <button onclick="executeNewDayReset()" class="flex-1 min-h-[42px] rounded-xl bg-indigoMain hover:bg-indigo-700 text-xs font-bold text-white">Start New Day</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: MORE / TOOLS ==================== -->
+  <div id="toolsModal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4" onclick="closeModal('toolsModal')">
+    <div class="w-full max-w-md bg-white rounded-2xl p-5 shadow-elevated space-y-3 border border-borderSubtle max-h-[85vh] overflow-y-auto" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between pb-1">
+        <h3 class="text-base font-extrabold text-ink">Tools &amp; Backup</h3>
+        <button onclick="closeModal('toolsModal')" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <button onclick="closeModal('toolsModal'); openHistoryModal();" class="w-full min-h-[46px] px-4 rounded-xl bg-canvas hover:bg-indigoSoft border border-borderSubtle flex items-center justify-between text-xs font-bold text-ink transition">
+        <span>Daily History Log</span>
+        <span id="toolsHistoryCount" class="text-indigoMain tabular-nums">0 days</span>
+      </button>
+
+      <button onclick="closeModal('toolsModal'); openRememberModal();" class="w-full min-h-[46px] px-4 rounded-xl bg-canvas hover:bg-amberSoft border border-borderSubtle flex items-center justify-between text-xs font-bold text-ink transition">
+        <span>Manage Remember Lines</span>
+        <span id="toolsRememberCount" class="text-amberMain tabular-nums">3 lines</span>
+      </button>
+
+      <button onclick="exportBackupJson()" class="w-full min-h-[46px] px-4 rounded-xl bg-canvas hover:bg-emeraldSoft border border-borderSubtle flex items-center justify-between text-xs font-bold text-ink transition">
+        <span>Export JSON Backup</span>
+        <span class="text-emeraldMain">Download</span>
+      </button>
+
+      <label class="w-full min-h-[46px] px-4 rounded-xl bg-canvas hover:bg-indigoSoft border border-borderSubtle flex items-center justify-between text-xs font-bold text-ink cursor-pointer transition">
+        <span>Import JSON Backup</span>
+        <span class="text-indigoMain">Choose File</span>
+        <input type="file" accept=".json,application/json" class="hidden" onchange="importBackupJson(event)" />
+      </label>
+
+      <button onclick="openResetConfirmModal()" class="w-full min-h-[46px] px-4 rounded-xl bg-roseSoft hover:bg-rose-100 border border-rose-200 flex items-center justify-between text-xs font-bold text-roseMain transition">
+        <span>Reset Demo Data</span>
+        <span>Restore Defaults</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DAILY HISTORY LOG ==================== -->
+  <div id="historyModal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4" onclick="closeModal('historyModal')">
+    <div class="w-full max-w-lg bg-white rounded-2xl p-5 shadow-elevated space-y-4 border border-borderSubtle max-h-[85vh] flex flex-col" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between shrink-0">
+        <h3 class="text-base font-extrabold text-ink">Daily History Log</h3>
+        <button onclick="closeModal('historyModal')" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="historyList" class="flex-1 overflow-y-auto space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRM RESET DEMO DATA ==================== -->
+  <div id="resetConfirmModal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4" onclick="closeModal('resetConfirmModal')">
+    <div class="w-full max-w-sm bg-white rounded-2xl p-5 shadow-elevated space-y-4 border border-borderSubtle" onclick="event.stopPropagation()">
+      <h3 class="text-base font-extrabold text-ink">Reset all demo data?</h3>
+      <p class="text-xs text-muted leading-relaxed">This will replace your current tasks, habits, notes, goals, and skills with the initial starter seed data.</p>
+      <div class="flex gap-2">
+        <button onclick="closeModal('resetConfirmModal')" class="flex-1 min-h-[42px] rounded-xl bg-slate-100 text-xs font-bold text-slate-700">Cancel</button>
+        <button onclick="confirmResetDemoData()" class="flex-1 min-h-[42px] rounded-xl bg-roseMain hover:bg-rose-700 text-xs font-bold text-white">Reset Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APP SCRIPT (WITH FIRESTORE + LOCAL FALLBACK) ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== CONSTANTS & SEED STATE ====================
+    const LOCAL_KEY = 'mudit_tracker_site_v1';
+    const SKILL_CATEGORIES = ['Hard / Technical', 'Business & Domain', 'Soft / Leverage'];
+    const STATUS_CYCLE = ['To Learn', 'In Progress', 'Done'];
+    const PRIORITY_ORDER = { High: 0, Medium: 1, Low: 2 };
+
+    function getSeedData() {
+      return {
+        currentDate: '2027-01-01',
+        activeTab: 'today',
+        notedFilter: 'All',
+        skillFilter: 'All',
+        rememberIndex: 0,
+        todayTasks: [
+          { id: 'T-001', title: 'Finish SQL joins practice', tag: 'Skill', status: 'Todo', parentGoalId: 'G-ST-001', carryOver: false },
+          { id: 'T-002', title: 'Push Mudit Tracker setup to GitHub', tag: 'Skill', status: 'Todo', parentGoalId: 'G-ST-002', carryOver: false }
+        ],
+        dailyHabits: [
+          { id: 'H-001', name: 'Brush 2x', done: false, currentStreak: 0, bestStreak: 0, days: [false, false, false, false, false, false, false] },
+          { id: 'H-002', name: 'Skincare', done: false, currentStreak: 0, bestStreak: 0, days: [false, false, false, false, false, false, false] },
+          { id: 'H-003', name: 'Meditate', done: false, currentStreak: 0, bestStreak: 0, days: [false, false, false, false, false, false, false] },
+          { id: 'H-004', name: 'Gym', done: false, currentStreak: 0, bestStreak: 0, days: [false, false, false, false, false, false, false] },
+          { id: 'H-005', name: 'No Junk', done: false, currentStreak: 0, bestStreak: 0, days: [false, false, false, false, false, false, false] }
+        ],
+        notedTasks: [
+          { id: 'N-001', title: 'Research tech vs non-tech founder breakdowns', tag: 'Startup', priority: 'Medium', created: '2027-01-01' },
+          { id: 'N-002', title: 'Plan GTM and product management learning sprint', tag: 'Skill', priority: 'Low', created: '2027-01-01' }
+        ],
+        goals: [
+          { id: 'G-LT-001', title: 'Build strong PM, GTM, and AI builder profile', horizon: 'Long-Term', parentId: '', progress: 25, target: '2027-12-31' },
+          { id: 'G-ST-001', title: 'Complete Python, SQL, and GitHub foundations', horizon: 'Short-Term', parentId: 'G-LT-001', progress: 20, target: '2027-03-31' },
+          { id: 'G-ST-002', title: 'Ship live AI and GTM proof-of-work projects', horizon: 'Short-Term', parentId: 'G-LT-001', progress: 30, target: '2027-03-31' }
+        ],
+        skills: [
+          { id: 'S-01', name: 'GitHub', category: 'Hard / Technical', status: 'To Learn', proofUrl: '' },
+          { id: 'S-02', name: 'Python', category: 'Hard / Technical', status: 'To Learn', proofUrl: '' },
+          { id: 'S-03', name: 'SQL', category: 'Hard / Technical', status: 'In Progress', proofUrl: '' },
+          { id: 'S-04', name: 'AI Workflows', category: 'Hard / Technical', status: 'In Progress', proofUrl: '' },
+          { id: 'S-05', name: 'Product Management', category: 'Business & Domain', status: 'To Learn', proofUrl: '' },
+          { id: 'S-06', name: 'GTM', category: 'Business & Domain', status: 'In Progress', proofUrl: '' },
+          { id: 'S-07', name: 'Growth Marketing', category: 'Business & Domain', status: 'To Learn', proofUrl: '' },
+          { id: 'S-08', name: 'Cold Writing', category: 'Soft / Leverage', status: 'To Learn', proofUrl: '' },
+          { id: 'S-09', name: 'Storytelling & Pitching', category: 'Soft / Leverage', status: 'To Learn', proofUrl: '' },
+          { id: 'S-10', name: 'First-Principles Thinking', category: 'Soft / Leverage', status: 'To Learn', proofUrl: '' }
+        ],
+        rememberLines: [
+          'Solve before you pitch.',
+          "Don't confuse motion with progress.",
+          'Max 4 priorities today — protect focus.'
+        ],
+        dailyLog: []
+      };
+    }
+
+    // ==================== STATE & PERSISTENCE ====================
+    let state = loadLocalState() || getSeedData();
+    let undoStack = null;
+    let pendingSwapIncoming = null; // { title, tag, parentGoalId, sourceNotedId }
+    let goalHorizonDraft = 'Short-Term';
+
+    // Firebase state
+    let db = null;
+    let docRef = null;
+    let isRemoteSynced = false;
+    let ignoreNextSnapshot = false;
+    let confettiParticles = [];
+    let confettiRunning = false;
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(LOCAL_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.todayTasks) && Array.isArray(parsed.dailyHabits)) {
+          return parsed;
+        }
+      } catch (err) {
+        console.warn('Local load error:', err);
+      }
+      return null;
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('Local save error:', err);
+      }
+    }
+
+    function setSyncPill(synced) {
+      isRemoteSynced = synced;
+      const pill = document.getElementById('syncStatusPill');
+      const dot = document.getElementById('syncStatusDot');
+      const text = document.getElementById('syncStatusText');
+      if (synced) {
+        pill.className = 'inline-flex items-center gap-1.5 text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-emeraldSoft text-emeraldMain border border-emerald-200 shrink-0';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emeraldMain';
+        text.textContent = 'Synced';
+      } else {
+        pill.className = 'inline-flex items-center gap-1.5 text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-muted border border-borderSubtle shrink-0';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-400';
+        text.textContent = 'Local Only';
+      }
+    }
+
+    async function persistState() {
+      saveLocalState();
+      if (docRef && isRemoteSynced) {
+        try {
+          ignoreNextSnapshot = true;
+          await setDoc(docRef, { payload: JSON.stringify(state), updatedAt: Date.now() });
+        } catch (err) {
+          console.warn('Firestore write failed, staying local:', err);
+          setSyncPill(false);
+        } finally {
+          setTimeout(() => { ignoreNextSnapshot = false; }, 250);
+        }
+      }
+    }
+
+    async function initCloudSync() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          setSyncPill(false);
+          return;
+        }
+        const config = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'mudit-tracker-site';
+        const app = initializeApp(config);
+        const auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        const user = auth.currentUser;
+        if (!user) {
+          setSyncPill(false);
+          return;
+        }
+
+        docRef = doc(db, 'artifacts', appId, 'users', user.uid, 'tracker', 'main');
+        const snap = await getDoc(docRef);
+        if (snap.exists() && snap.data()?.payload) {
+          state = JSON.parse(snap.data().payload);
+          saveLocalState();
+          renderAll();
+        } else {
+          await setDoc(docRef, { payload: JSON.stringify(state), updatedAt: Date.now() });
+        }
+
+        setSyncPill(true);
+
+        onSnapshot(
+          docRef,
+          (snapshot) => {
+            if (ignoreNextSnapshot) return;
+            if (snapshot.exists() && snapshot.data()?.payload) {
+              const incoming = JSON.parse(snapshot.data().payload);
+              state = incoming;
+              saveLocalState();
+              renderAll();
+            }
+          },
+          (error) => {
+            console.warn('Snapshot listener error:', error);
+            setSyncPill(false);
+          }
+        );
+      } catch (err) {
+        console.warn('Cloud sync unavailable, using localStorage:', err);
+        setSyncPill(false);
+      }
+    }
+
+    // ==================== UNDO & HELPERS ====================
+    function captureUndo() {
+      undoStack = JSON.stringify(state);
+    }
+
+    window.undoAction = function () {
+      if (!undoStack) return;
+      state = JSON.parse(undoStack);
+      undoStack = null;
+      persistState();
+      renderAll();
+      showToast('Undid last change', 'slate', false);
+    };
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[ch]);
+    }
+
+    function sanitizeUrl(url) {
+      const trimmed = (url || '').trim();
+      if (!trimmed) return '';
+      return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    }
+
+    function formatDateNice(iso) {
+      const parts = iso.split('-').map(Number);
+      if (parts.length !== 3) return iso;
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      return d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function makeId(prefix) {
+      return `${prefix}-${Date.now().toString(36).slice(-4)}${Math.floor(Math.random() * 90 + 10)}`;
+    }
+
+    function activeTodayCount() {
+      return state.todayTasks.filter(t => t.status === 'Todo').length;
+    }
+
+    // ==================== NAVIGATION ====================
+    window.switchTab = function (tab) {
+      state.activeTab = tab;
+      ['today', 'noted', 'goals'].forEach(key => {
+        document.getElementById(`view-${key}`).classList.toggle('hidden', key !== tab);
+
+        const deskBtn = document.getElementById(`deskNav-${key}`);
+        if (deskBtn) {
+          deskBtn.className = key === tab
+            ? 'px-4 py-1.5 rounded-lg text-xs font-bold transition bg-white text-indigoMain shadow-sm flex items-center gap-1.5'
+            : 'px-4 py-1.5 rounded-lg text-xs font-bold transition text-muted hover:text-ink flex items-center gap-1.5';
+        }
+
+        const mobBtn = document.getElementById(`mobNav-${key}`);
+        if (mobBtn) {
+          mobBtn.className = key === tab
+            ? 'relative min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-indigoMain bg-indigoSoft transition'
+            : 'relative min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-muted hover:text-ink transition';
+        }
+      });
+      saveLocalState();
+    };
+
+    // ==================== RENDER ORCHESTRATOR ====================
+    function renderAll() {
+      renderHeaderAndGreeting();
+      renderTodayPriorities();
+      renderHabits();
+      renderNoted();
+      renderGoals();
+      renderSkills();
+      updateBadges();
+    }
+
+    function updateBadges() {
+      const nCount = state.notedTasks.length;
+      const dBadge = document.getElementById('deskNotedBadge');
+      const mBadge = document.getElementById('mobNotedBadge');
+      if (dBadge) { dBadge.textContent = nCount; dBadge.classList.toggle('hidden', nCount === 0); }
+      if (mBadge) { mBadge.textContent = nCount; mBadge.classList.toggle('hidden', nCount === 0); }
+
+      const hCount = document.getElementById('toolsHistoryCount');
+      const rCount = document.getElementById('toolsRememberCount');
+      if (hCount) hCount.textContent = `${state.dailyLog.length} day${state.dailyLog.length === 1 ? '' : 's'}`;
+      if (rCount) rCount.textContent = `${state.rememberLines.length} line${state.rememberLines.length === 1 ? '' : 's'}`;
+    }
+
+    function renderHeaderAndGreeting() {
+      document.getElementById('greetingDate').textContent = formatDateNice(state.currentDate);
+
+      const total = state.todayTasks.length + state.dailyHabits.length;
+      const done = state.todayTasks.filter(t => t.status === 'Done').length + state.dailyHabits.filter(h => h.done).length;
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+
+      document.getElementById('greetingSummary').textContent = `${done} of ${total} completed today`;
+      document.getElementById('dailyRingArc').setAttribute('stroke-dasharray', `${pct}, 100`);
+      document.getElementById('dailyRingPct').textContent = `${pct}%`;
+
+      if (state.rememberLines.length > 0) {
+        const idx = state.rememberIndex % state.rememberLines.length;
+        document.getElementById('anchorSpotlightText').textContent = `“${state.rememberLines[idx]}”`;
+        document.getElementById('anchorCounter').textContent = `${idx + 1} / ${state.rememberLines.length}`;
+      } else {
+        document.getElementById('anchorSpotlightText').textContent = 'Add a short rule to stay grounded.';
+        document.getElementById('anchorCounter').textContent = '0 / 0';
+      }
+    }
+
+    function tagClasses(tag) {
+      if (tag === 'Skill') return 'bg-indigoSoft text-indigoMain border-indigo-200';
+      if (tag === 'Career') return 'bg-emeraldSoft text-emeraldMain border-emerald-200';
+      if (tag === 'Startup') return 'bg-amberSoft text-amberMain border-amber-200';
+      return 'bg-roseSoft text-roseMain border-rose-200';
+    }
+
+    // ==================== TODAY: PRIORITIES ====================
+    function renderTodayPriorities() {
+      const active = activeTodayCount();
+      const capBadge = document.getElementById('activeCapBadge');
+      capBadge.textContent = `${active} / 4 active`;
+      capBadge.className = active >= 4
+        ? 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-roseSoft text-roseMain border border-rose-200 tabular-nums'
+        : 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigoSoft text-indigoMain border border-indigo-200/70 tabular-nums';
+
+      // Populate inline goal dropdown
+      const goalSel = document.getElementById('inlinePrioGoal');
+      const shortGoals = state.goals.filter(g => g.horizon === 'Short-Term');
+      goalSel.innerHTML = `<option value="">No linked goal</option>` +
+        shortGoals.map(g => `<option value="${g.id}">${escapeHtml(g.title)}</option>`).join('');
+
+      const list = document.getElementById('todayTasksList');
+      if (state.todayTasks.length === 0) {
+        list.innerHTML = `<div class="p-6 rounded-xl bg-canvas border border-dashed border-slate-300 text-center text-xs text-muted">No priorities yet today. Add up to 4 above.</div>`;
+        return;
+      }
+
+      list.innerHTML = state.todayTasks.map(t => {
+        const isDone = t.status === 'Done';
+        const linked = state.goals.find(g => g.id === t.parentGoalId);
+        return `
+          <div class="flex items-start gap-3 p-3.5 rounded-xl bg-surface border border-borderSubtle hover:border-indigo-200 transition ${isDone ? 'opacity-75' : ''}">
+            <button onclick="togglePriority('${t.id}')" aria-label="Toggle priority"
+              class="mt-0.5 shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center transition ${isDone ? 'bg-emeraldMain border-emeraldMain text-white check-pop' : 'border-slate-300 hover:border-emeraldMain bg-white'}">
+              ${isDone ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+            </button>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-semibold leading-snug ${isDone ? 'line-through text-slate-400' : 'text-ink'}">${escapeHtml(t.title)}</p>
+              <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${tagClasses(t.tag)}">${escapeHtml(t.tag)}</span>
+                ${t.carryOver && !isDone ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-roseSoft text-roseMain border border-rose-200">Carry-Over</span>` : ''}
+                ${linked ? `<span class="text-[10px] font-medium text-muted bg-slate-100 px-2 py-0.5 rounded-full truncate max-w-[200px]">↳ ${escapeHtml(linked.title)}</span>` : ''}
+              </div>
+            </div>
+            <div class="flex items-center gap-0.5 shrink-0">
+              <button onclick="moveTodayToNoted('${t.id}')" title="Move to Noted" aria-label="Move to Noted"
+                class="w-9 h-9 rounded-lg text-slate-400 hover:text-amberMain hover:bg-amberSoft flex items-center justify-center transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+              </button>
+              <button onclick="deleteTodayTask('${t.id}')" title="Delete" aria-label="Delete task"
+                class="w-9 h-9 rounded-lg text-slate-400 hover:text-roseMain hover:bg-roseSoft flex items-center justify-center transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.handleInlinePrioritySubmit = function (e) {
+      e.preventDefault();
+      const input = document.getElementById('inlinePrioTitle');
+      const title = input.value.trim();
+      if (!title) return;
+      const tag = document.getElementById('inlinePrioTag').value;
+      const parentGoalId = document.getElementById('inlinePrioGoal').value;
+
+      if (activeTodayCount() >= 4) {
+        openSwapModal({ title, tag, parentGoalId, sourceNotedId: null });
+        return;
+      }
+
+      captureUndo();
+      state.todayTasks.push({ id: makeId('T'), title, tag, status: 'Todo', parentGoalId, carryOver: false });
+      input.value = '';
+      renderAll();
+      persistState();
+      showToast('Added to Today', 'indigo', true);
+    };
+
+    window.togglePriority = function (id) {
+      const t = state.todayTasks.find(x => x.id === id);
+      if (!t) return;
+      captureUndo();
+      t.status = t.status === 'Done' ? 'Todo' : 'Done';
+      renderAll();
+      persistState();
+
+      if (t.status === 'Done') {
+        const allDone = state.todayTasks.length > 0 && state.todayTasks.every(x => x.status === 'Done');
+        if (allDone) fireConfetti(65);
+        showToast(allDone ? 'All Today priorities done!' : 'Priority completed!', 'emerald', true);
+      }
+    };
+
+    window.moveTodayToNoted = function (id) {
+      const t = state.todayTasks.find(x => x.id === id);
+      if (!t) return;
+      captureUndo();
+      state.todayTasks = state.todayTasks.filter(x => x.id !== id);
+      state.notedTasks.unshift({
+        id: makeId('N'),
+        title: t.title,
+        tag: t.tag,
+        priority: 'Medium',
+        created: state.currentDate
+      });
+      renderAll();
+      persistState();
+      showToast('Moved to Noted backlog', 'amber', true);
+    };
+
+    window.deleteTodayTask = function (id) {
+      captureUndo();
+      state.todayTasks = state.todayTasks.filter(x => x.id !== id);
+      renderAll();
+      persistState();
+      showToast('Task deleted', 'slate', true);
+    };
+
+    // ==================== SWAP MODAL (4/4 CAP) ====================
+    function openSwapModal(incoming) {
+      pendingSwapIncoming = incoming;
+      document.getElementById('swapIncomingLabel').textContent = `Today already has 4 active tasks. What should we do with “${incoming.title}”?`;
+      const active = state.todayTasks.filter(t => t.status === 'Todo');
+      document.getElementById('swapCandidatesContainer').innerHTML = active.map(t => `
+        <button onclick="executeSwap('${t.id}')" class="w-full min-h-[46px] p-3 rounded-xl bg-canvas hover:bg-indigoSoft border border-borderSubtle hover:border-indigo-300 flex items-center justify-between gap-2 text-left transition">
+          <span class="text-xs font-semibold text-ink truncate">${escapeHtml(t.title)}</span>
+          <span class="shrink-0 text-[10.5px] font-bold text-indigoMain px-2 py-0.5 rounded-lg bg-white border border-indigo-200">Swap out</span>
+        </button>
+      `).join('');
+      document.getElementById('swapSaveNotedBtn').classList.toggle('hidden', !!incoming.sourceNotedId);
+      document.getElementById('swapModal').classList.remove('hidden');
+    }
+
+    window.executeSwap = function (outgoingId) {
+      const outgoing = state.todayTasks.find(t => t.id === outgoingId);
+      if (!outgoing || !pendingSwapIncoming) return;
+      captureUndo();
+
+      // Move old task to Noted
+      state.notedTasks.unshift({
+        id: makeId('N'),
+        title: outgoing.title,
+        tag: outgoing.tag,
+        priority: 'Medium',
+        created: state.currentDate
+      });
+      state.todayTasks = state.todayTasks.filter(t => t.id !== outgoingId);
+
+      // Add incoming task
+      state.todayTasks.push({
+        id: makeId('T'),
+        title: pendingSwapIncoming.title,
+        tag: pendingSwapIncoming.tag || 'Skill',
+        status: 'Todo',
+        parentGoalId: pendingSwapIncoming.parentGoalId || '',
+        carryOver: false
+      });
+
+      if (pendingSwapIncoming.sourceNotedId) {
+        state.notedTasks = state.notedTasks.filter(n => n.id !== pendingSwapIncoming.sourceNotedId);
+      } else {
+        document.getElementById('inlinePrioTitle').value = '';
+      }
+
+      pendingSwapIncoming = null;
+      closeModal('swapModal');
+      renderAll();
+      persistState();
+      switchTab('today');
+      showToast('Swapped! Old task saved to Noted', 'emerald', true);
+    };
+
+    window.saveSwapIncomingToNoted = function () {
+      if (!pendingSwapIncoming) return;
+      captureUndo();
+      state.notedTasks.unshift({
+        id: makeId('N'),
+        title: pendingSwapIncoming.title,
+        tag: pendingSwapIncoming.tag || 'Startup',
+        priority: 'High',
+        created: state.currentDate
+      });
+      document.getElementById('inlinePrioTitle').value = '';
+      pendingSwapIncoming = null;
+      closeModal('swapModal');
+      renderAll();
+      persistState();
+      showToast('Saved to Noted instead', 'amber', true);
+    };
+
+    // ==================== TODAY: EVERYDAY SAME TASKS (HABITS) ====================
+    function renderHabits() {
+      const doneCount = state.dailyHabits.filter(h => h.done).length;
+      const total = state.dailyHabits.length;
+      const pct = total === 0 ? 0 : Math.round((doneCount / total) * 100);
+      document.getElementById('habitProgressLabel').textContent = `${doneCount} / ${total} (${pct}%)`;
+      document.getElementById('habitProgressBar').style.width = `${pct}%`;
+
+      const list = document.getElementById('habitsList');
+      list.innerHTML = state.dailyHabits.map(h => {
+        const displayStreak = h.done ? h.currentStreak + 1 : h.currentStreak;
+        const days = h.days || [false, false, false, false, false, false, false];
+        const dots = days.map((val, idx) => {
+          const isTodayDot = idx === 6;
+          const active = isTodayDot ? h.done : val;
+          return `<button onclick="toggleHabitDot('${h.id}', ${idx})" title="${isTodayDot ? 'Today' : `Day ${idx + 1}`}"
+            class="w-3.5 h-3.5 rounded-full transition transform hover:scale-125 ${active ? 'bg-emeraldMain' : 'bg-slate-200 hover:bg-slate-300'} ${isTodayDot && active ? 'ring-2 ring-emerald-200' : ''}"></button>`;
+        }).join('');
+
+        return `
+          <div class="flex items-center justify-between gap-2.5 p-3 rounded-xl bg-surface border border-borderSubtle hover:border-emerald-200 transition">
+            <button onclick="toggleHabit('${h.id}')" class="flex-1 flex items-center gap-3 text-left min-w-0">
+              <span class="shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center transition ${h.done ? 'bg-emeraldMain border-emeraldMain text-white check-pop' : 'border-slate-300 bg-white'}">
+                ${h.done ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+              </span>
+              <div class="min-w-0">
+                <p class="text-sm font-semibold truncate ${h.done ? 'line-through text-slate-400' : 'text-ink'}">${escapeHtml(h.name)}</p>
+                <p class="text-[10.5px] font-medium text-muted tabular-nums">${displayStreak}d streak • best ${Math.max(h.bestStreak, displayStreak)}d</p>
+              </div>
+            </button>
+            <div class="flex items-center gap-1 shrink-0">${dots}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.toggleHabit = function (id) {
+      const h = state.dailyHabits.find(x => x.id === id);
+      if (!h) return;
+      captureUndo();
+      h.done = !h.done;
+      if (!h.days) h.days = [false, false, false, false, false, false, false];
+      h.days[6] = h.done;
+      renderAll();
+      persistState();
+
+      if (h.done && state.dailyHabits.length > 0 && state.dailyHabits.every(x => x.done)) {
+        fireConfetti(70);
+        showToast('All daily habits done!', 'emerald', true);
+      }
+    };
+
+    window.toggleHabitDot = function (id, idx) {
+      const h = state.dailyHabits.find(x => x.id === id);
+      if (!h) return;
+      captureUndo();
+      if (!h.days) h.days = [false, false, false, false, false, false, false];
+      h.days[idx] = !h.days[idx];
+      if (idx === 6) h.done = h.days[6];
+      renderAll();
+      persistState();
+    };
+
+    window.openAddHabitModal = function () {
+      document.getElementById('newHabitNameInput').value = '';
+      document.getElementById('habitModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('newHabitNameInput').focus(), 50);
+    };
+
+    window.saveNewHabit = function () {
+      const name = document.getElementById('newHabitNameInput').value.trim();
+      if (!name) return;
+      captureUndo();
+      state.dailyHabits.push({
+        id: makeId('H'),
+        name,
+        done: false,
+        currentStreak: 0,
+        bestStreak: 0,
+        days: [false, false, false, false, false, false, false]
+      });
+      closeModal('habitModal');
+      renderAll();
+      persistState();
+      showToast('Habit added', 'emerald', true);
+    };
+
+    // ==================== NOTED VIEW ====================
+    window.renderNoted = function () {
+      const filters = ['All', 'High', 'Startup', 'Skill', 'Career', 'Personal'];
+      document.getElementById('notedFilterBar').innerHTML = filters.map(f => {
+        const active = state.notedFilter === f;
+        return `<button onclick="setNotedFilter('${f}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${active ? 'bg-indigoMain text-white shadow-sm' : 'bg-white border border-borderSubtle text-muted hover:text-ink'}">${f === 'High' ? 'High Priority' : f}</button>`;
+      }).join('');
+
+      const q = (document.getElementById('notedSearchInput')?.value || '').trim().toLowerCase();
+      let items = [...state.notedTasks];
+      if (state.notedFilter === 'High') items = items.filter(n => n.priority === 'High');
+      else if (state.notedFilter !== 'All') items = items.filter(n => n.tag === state.notedFilter);
+      if (q) items = items.filter(n => n.title.toLowerCase().includes(q) || n.tag.toLowerCase().includes(q));
+      items.sort((a, b) => (PRIORITY_ORDER[a.priority] ?? 9) - (PRIORITY_ORDER[b.priority] ?? 9));
+
+      document.getElementById('notedCountSummary').textContent = `${state.notedTasks.length} item${state.notedTasks.length === 1 ? '' : 's'}`;
+
+      const grid = document.getElementById('notedGrid');
+      if (items.length === 0) {
+        grid.innerHTML = `<div class="col-span-full p-8 rounded-2xl bg-surface border border-dashed border-slate-300 text-center text-xs text-muted">No matching noted items. Add something above!</div>`;
+        return;
+      }
+
+      const prioStyle = {
+        High: 'bg-roseSoft text-roseMain border-rose-200',
+        Medium: 'bg-amberSoft text-amberMain border-amber-200',
+        Low: 'bg-slate-100 text-muted border-borderSubtle'
+      };
+
+      grid.innerHTML = items.map(n => `
+        <div class="bg-surface border border-borderSubtle rounded-2xl p-4 shadow-card flex flex-col justify-between gap-3 hover:border-indigo-200 transition">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h4 class="text-sm font-bold text-ink leading-snug">${escapeHtml(n.title)}</h4>
+              <button onclick="deleteNoted('${n.id}')" aria-label="Delete note" class="w-8 h-8 rounded-lg text-slate-400 hover:text-roseMain hover:bg-roseSoft flex items-center justify-center shrink-0 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 mt-2">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${tagClasses(n.tag)}">${escapeHtml(n.tag)}</span>
+              <button onclick="cycleNotedPriority('${n.id}')" title="Click to change priority" class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${prioStyle[n.priority] || prioStyle.Low}">${escapeHtml(n.priority)}</button>
+              <span class="text-[10px] text-muted tabular-nums">${escapeHtml(n.created)}</span>
+            </div>
+          </div>
+
+          <button onclick="promoteNotedToToday('${n.id}')" class="w-full min-h-[40px] rounded-xl bg-indigoSoft hover:bg-indigoMain text-indigoMain hover:text-white border border-indigo-200 text-xs font-bold transition active:scale-[0.98]">
+            Move to Today
+          </button>
+        </div>
+      `).join('');
+    };
+
+    window.setNotedFilter = function (f) {
+      state.notedFilter = f;
+      renderNoted();
+    };
+
+    window.handleInlineNotedSubmit = function (e) {
+      e.preventDefault();
+      const input = document.getElementById('notedInputTitle');
+      const title = input.value.trim();
+      if (!title) return;
+      captureUndo();
+      state.notedTasks.unshift({
+        id: makeId('N'),
+        title,
+        tag: document.getElementById('notedInputTag').value,
+        priority: document.getElementById('notedInputPriority').value,
+        created: state.currentDate
+      });
+      input.value = '';
+      renderAll();
+      persistState();
+      showToast('Added to Noted backlog', 'amber', true);
+    };
+
+    window.cycleNotedPriority = function (id) {
+      const n = state.notedTasks.find(x => x.id === id);
+      if (!n) return;
+      const order = ['High', 'Medium', 'Low'];
+      n.priority = order[(order.indexOf(n.priority) + 1) % order.length];
+      renderNoted();
+      persistState();
+    };
+
+    window.deleteNoted = function (id) {
+      captureUndo();
+      state.notedTasks = state.notedTasks.filter(x => x.id !== id);
+      renderAll();
+      persistState();
+      showToast('Note deleted', 'slate', true);
+    };
+
+    window.promoteNotedToToday = function (id) {
+      const n = state.notedTasks.find(x => x.id === id);
+      if (!n) return;
+      if (activeTodayCount() >= 4) {
+        openSwapModal({ title: n.title, tag: n.tag, parentGoalId: '', sourceNotedId: n.id });
+        return;
+      }
+      captureUndo();
+      state.notedTasks = state.notedTasks.filter(x => x.id !== id);
+      state.todayTasks.push({ id: makeId('T'), title: n.title, tag: n.tag, status: 'Todo', parentGoalId: '', carryOver: false });
+      renderAll();
+      persistState();
+      switchTab('today');
+      showToast('Moved to Today!', 'emerald', true);
+    };
+
+    // ==================== GOALS & AUTO-SYNC ====================
+    function calcGoalProgress(goal) {
+      if (goal.horizon === 'Long-Term') {
+        const children = state.goals.filter(g => g.horizon === 'Short-Term' && g.parentId === goal.id);
+        if (children.length > 0) {
+          return Math.round(children.reduce((acc, c) => acc + Number(c.progress || 0), 0) / children.length);
+        }
+      }
+      return Number(goal.progress || 0);
+    }
+
+    function renderGoals() {
+      const ltGoals = state.goals.filter(g => g.horizon === 'Long-Term');
+      const stGoals = state.goals.filter(g => g.horizon === 'Short-Term');
+
+      document.getElementById('longTermGoalsList').innerHTML = ltGoals.map(g => {
+        const children = stGoals.filter(s => s.parentId === g.id);
+        const pct = calcGoalProgress(g);
+        return `
+          <div class="bg-surface border border-indigo-200/80 rounded-2xl p-5 shadow-card space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <h4 class="text-sm font-extrabold text-ink leading-snug">${escapeHtml(g.title)}</h4>
+              <span class="shrink-0 text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-indigoSoft text-indigoMain tabular-nums">${escapeHtml(g.target)}</span>
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] font-bold mb-1">
+                <span class="text-muted">${children.length} linked short-term goal${children.length === 1 ? '' : 's'}</span>
+                <span id="ltPct-${g.id}" class="text-indigoMain tabular-nums">${pct}%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-indigo-100/80 overflow-hidden">
+                <div id="ltBar-${g.id}" class="h-full rounded-full bg-indigoMain transition-all duration-200" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('shortTermGoalsList').innerHTML = stGoals.map(g => {
+        const parent = ltGoals.find(l => l.id === g.parentId);
+        return `
+          <div class="bg-surface border border-borderSubtle rounded-2xl p-4 shadow-card space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h4 class="text-[13.5px] font-bold text-ink leading-snug">${escapeHtml(g.title)}</h4>
+                <p class="text-[10.5px] text-muted mt-1 tabular-nums">Target: ${escapeHtml(g.target)} ${parent ? `• ↳ ${escapeHtml(parent.title)}` : ''}</p>
+              </div>
+              <span id="stPct-${g.id}" class="shrink-0 text-xs font-extrabold text-emeraldMain tabular-nums">${g.progress}%</span>
+            </div>
+            <input type="range" min="0" max="100" value="${g.progress}" class="goal-slider" oninput="slideShortTermGoal('${g.id}', this.value)" onchange="persistState()" />
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.slideShortTermGoal = function (id, val) {
+      const g = state.goals.find(x => x.id === id);
+      if (!g) return;
+      g.progress = parseInt(val, 10);
+      const stEl = document.getElementById(`stPct-${id}`);
+      if (stEl) stEl.textContent = `${g.progress}%`;
+
+      if (g.parentId) {
+        const parent = state.goals.find(x => x.id === g.parentId);
+        if (parent) {
+          const avg = calcGoalProgress(parent);
+          const pEl = document.getElementById(`ltPct-${parent.id}`);
+          const bEl = document.getElementById(`ltBar-${parent.id}`);
+          if (pEl) pEl.textContent = `${avg}%`;
+          if (bEl) bEl.style.width = `${avg}%`;
+        }
+      }
+      saveLocalState();
+    };
+
+    window.openGoalModal = function () {
+      document.getElementById('goalTitleInput').value = '';
+      setGoalHorizonDraft('Short-Term');
+      const lt = state.goals.filter(g => g.horizon === 'Long-Term');
+      document.getElementById('goalParentSelect').innerHTML = `<option value="">None</option>` +
+        lt.map(l => `<option value="${l.id}">${escapeHtml(l.title)}</option>`).join('');
+      document.getElementById('goalModal').classList.remove('hidden');
+    };
+
+    window.setGoalHorizonDraft = function (h) {
+      goalHorizonDraft = h;
+      const isST = h === 'Short-Term';
+      document.getElementById('goalHorizST').className = isST
+        ? 'min-h-[42px] rounded-xl bg-indigoSoft border-2 border-indigoMain text-xs font-bold text-indigoMain'
+        : 'min-h-[42px] rounded-xl bg-canvas border border-borderSubtle text-xs font-bold text-muted';
+      document.getElementById('goalHorizLT').className = !isST
+        ? 'min-h-[42px] rounded-xl bg-indigoSoft border-2 border-indigoMain text-xs font-bold text-indigoMain'
+        : 'min-h-[42px] rounded-xl bg-canvas border border-borderSubtle text-xs font-bold text-muted';
+      document.getElementById('goalParentRow').classList.toggle('hidden', !isST);
+    };
+
+    window.saveNewGoal = function () {
+      const title = document.getElementById('goalTitleInput').value.trim();
+      if (!title) return;
+      captureUndo();
+      state.goals.push({
+        id: makeId(goalHorizonDraft === 'Long-Term' ? 'G-LT' : 'G-ST'),
+        title,
+        horizon: goalHorizonDraft,
+        parentId: goalHorizonDraft === 'Short-Term' ? document.getElementById('goalParentSelect').value : '',
+        progress: 0,
+        target: document.getElementById('goalDateInput').value || '2027-06-30'
+      });
+      closeModal('goalModal');
+      renderAll();
+      persistState();
+      showToast('Goal added', 'indigo', true);
+    };
+
+    // ==================== SKILL TREE ====================
+    function renderSkills() {
+      const filterOptions = ['All', ...SKILL_CATEGORIES];
+      document.getElementById('skillFilterPills').innerHTML = filterOptions.map(cat => {
+        const active = state.skillFilter === cat;
+        return `<button onclick="setSkillFilter('${escapeHtml(cat)}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${active ? 'bg-ink text-white' : 'bg-canvas border border-borderSubtle text-muted hover:text-ink'}">${escapeHtml(cat)}</button>`;
+      }).join('');
+
+      const catsToShow = state.skillFilter === 'All' ? SKILL_CATEGORIES : [state.skillFilter];
+      const statusBadge = {
+        'To Learn': 'bg-slate-100 text-muted border-borderSubtle',
+        'In Progress': 'bg-amberSoft text-amberMain border-amber-200',
+        'Done': 'bg-emeraldSoft text-emeraldMain border-emerald-200'
+      };
+
+      document.getElementById('skillsContainer').innerHTML = catsToShow.map(cat => {
+        const items = state.skills.filter(s => s.category === cat);
+        if (items.length === 0) return '';
+        return `
+          <div class="space-y-2.5">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-muted">${escapeHtml(cat)}</h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${items.map(sk => `
+                <div class="p-3.5 rounded-xl bg-canvas border border-borderSubtle space-y-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-sm font-bold text-ink truncate">${escapeHtml(sk.name)}</span>
+                    <button onclick="cycleSkillStatus('${sk.id}')" class="shrink-0 text-[10.5px] font-bold px-2.5 py-1 rounded-full border ${statusBadge[sk.status] || statusBadge['To Learn']} transition active:scale-95">
+                      ${escapeHtml(sk.status)}
+                    </button>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <input type="url" value="${escapeHtml(sk.proofUrl || '')}" placeholder="Proof of work URL..."
+                      onchange="updateSkillProof('${sk.id}', this.value)"
+                      class="flex-1 min-w-0 h-8 px-2.5 rounded-lg bg-white border border-borderSubtle text-[11px] text-ink focus:outline-none focus:border-indigoMain" />
+                    ${sk.proofUrl ? `
+                      <a href="${escapeHtml(sanitizeUrl(sk.proofUrl))}" target="_blank" rel="noopener noreferrer" title="Open Proof of Work"
+                        class="w-8 h-8 rounded-lg bg-indigoSoft text-indigoMain border border-indigo-200 flex items-center justify-center shrink-0 hover:bg-indigoMain hover:text-white transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                      </a>
+                    ` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.setSkillFilter = function (cat) {
+      state.skillFilter = cat;
+      renderSkills();
+    };
+
+    window.cycleSkillStatus = function (id) {
+      const sk = state.skills.find(x => x.id === id);
+      if (!sk) return;
+      sk.status = STATUS_CYCLE[(STATUS_CYCLE.indexOf(sk.status) + 1) % STATUS_CYCLE.length];
+      renderSkills();
+      persistState();
+    };
+
+    window.updateSkillProof = function (id, url) {
+      const sk = state.skills.find(x => x.id === id);
+      if (!sk) return;
+      sk.proofUrl = url.trim();
+      renderSkills();
+      persistState();
+      showToast('Proof of work link saved', 'indigo', false);
+    };
+
+    window.openAddSkillModal = function () {
+      document.getElementById('skillNameInput').value = '';
+      document.getElementById('skillProofInput').value = '';
+      document.getElementById('skillModal').classList.remove('hidden');
+    };
+
+    window.saveNewSkill = function () {
+      const name = document.getElementById('skillNameInput').value.trim();
+      if (!name) return;
+      captureUndo();
+      state.skills.push({
+        id: makeId('S'),
+        name,
+        category: document.getElementById('skillCategoryInput').value,
+        status: 'To Learn',
+        proofUrl: document.getElementById('skillProofInput').value.trim()
+      });
+      closeModal('skillModal');
+      renderSkills();
+      persistState();
+      showToast('Skill added', 'emerald', true);
+    };
+
+    // ==================== REMEMBER LINES ====================
+    window.prevAnchorLine = function () {
+      if (state.rememberLines.length === 0) return;
+      state.rememberIndex = (state.rememberIndex - 1 + state.rememberLines.length) % state.rememberLines.length;
+      renderHeaderAndGreeting();
+      saveLocalState();
+    };
+
+    window.nextAnchorLine = function () {
+      if (state.rememberLines.length === 0) return;
+      state.rememberIndex = (state.rememberIndex + 1) % state.rememberLines.length;
+      renderHeaderAndGreeting();
+      saveLocalState();
+    };
+
+    window.openRememberModal = function () {
+      document.getElementById('rememberInput').value = '';
+      renderRememberModalList();
+      document.getElementById('rememberModal').classList.remove('hidden');
+    };
+
+    function renderRememberModalList() {
+      const box = document.getElementById('rememberList');
+      if (state.rememberLines.length === 0) {
+        box.innerHTML = `<p class="text-xs text-muted text-center py-4">No reminder lines yet.</p>`;
+        return;
+      }
+      box.innerHTML = state.rememberLines.map((line, i) => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-canvas border border-borderSubtle">
+          <p class="text-xs font-medium text-ink">${escapeHtml(line)}</p>
+          <button onclick="deleteRememberLine(${i})" class="w-8 h-8 rounded-lg text-slate-400 hover:text-roseMain hover:bg-roseSoft flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    window.addRememberLine = function () {
+      const input = document.getElementById('rememberInput');
+      const val = input.value.trim();
+      if (!val) return;
+      captureUndo();
+      state.rememberLines.unshift(val);
+      state.rememberIndex = 0;
+      input.value = '';
+      renderRememberModalList();
+      renderAll();
+      persistState();
+      showToast('Remember line added', 'amber', true);
+    };
+
+    window.deleteRememberLine = function (i) {
+      captureUndo();
+      state.rememberLines.splice(i, 1);
+      if (state.rememberIndex >= state.rememberLines.length) state.rememberIndex = 0;
+      renderRememberModalList();
+      renderAll();
+      persistState();
+    };
+
+    // ==================== NEW DAY RESET & HISTORY LOG ====================
+    window.openNewDayModal = function () {
+      document.getElementById('newDayModal').classList.remove('hidden');
+    };
+
+    window.executeNewDayReset = function () {
+      captureUndo();
+      const habitsDone = state.dailyHabits.filter(h => h.done).length;
+      const tasksDone = state.todayTasks.filter(t => t.status === 'Done').length;
+      const total = state.dailyHabits.length + state.todayTasks.length;
+      const pct = total === 0 ? 0 : Math.round(((habitsDone + tasksDone) / total) * 100);
+
+      state.dailyLog.unshift({
+        date: state.currentDate,
+        habitsDone: `${habitsDone}/${state.dailyHabits.length}`,
+        tasksDone: `${tasksDone}/${state.todayTasks.length}`,
+        pct: `${pct}%`
+      });
+
+      state.dailyHabits.forEach(h => {
+        const arr = h.days || [false, false, false, false, false, false, false];
+        h.days = [...arr.slice(1), false];
+        if (h.done) {
+          h.currentStreak += 1;
+          if (h.currentStreak > h.bestStreak) h.bestStreak = h.currentStreak;
+        } else {
+          h.currentStreak = 0;
+        }
+        h.done = false;
+      });
+
+      state.todayTasks = state.todayTasks
+        .filter(t => t.status !== 'Done')
+        .map(t => ({ ...t, carryOver: true }));
+
+      const parts = state.currentDate.split('-').map(Number);
+      const next = new Date(parts[0], parts[1] - 1, parts[2] + 1);
+      state.currentDate = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(next.getDate()).padStart(2, '0')}`;
+
+      closeModal('newDayModal');
+      renderAll();
+      persistState();
+      showToast('New day started — logged to History', 'amber', true);
+    };
+
+    window.openHistoryModal = function () {
+      const list = document.getElementById('historyList');
+      if (state.dailyLog.length === 0) {
+        list.innerHTML = `<p class="text-xs text-muted text-center py-6">No archived days yet. Click "New Day" to save your first daily snapshot.</p>`;
+      } else {
+        list.innerHTML = state.dailyLog.map(l => `
+          <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-canvas border border-borderSubtle text-xs">
+            <span class="font-bold text-ink tabular-nums">${escapeHtml(l.date)}</span>
+            <span class="text-muted">Habits ${escapeHtml(l.habitsDone)} • Tasks ${escapeHtml(l.tasksDone)}</span>
+            <span class="font-extrabold text-emeraldMain tabular-nums">${escapeHtml(l.pct)}</span>
+          </div>
+        `).join('');
+      }
+      document.getElementById('historyModal').classList.remove('hidden');
+    };
+
+    // ==================== TOOLS, BACKUP & RESET ====================
+    window.openToolsModal = function () {
+      updateBadges();
+      document.getElementById('toolsModal').classList.remove('hidden');
+    };
+
+    window.exportBackupJson = function () {
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `mudit-tracker-backup-${state.currentDate}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Backup exported', 'emerald', false);
+      } catch (err) {
+        showToast('Export failed', 'rose', false);
+      }
+    };
+
+    window.importBackupJson = function (e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(String(ev.target.result));
+          if (!parsed.todayTasks || !parsed.dailyHabits || !parsed.goals) throw new Error('Invalid');
+          captureUndo();
+          state = parsed;
+          closeModal('toolsModal');
+          renderAll();
+          persistState();
+          showToast('Backup imported!', 'emerald', true);
+        } catch (err) {
+          showToast('Invalid JSON backup file', 'rose', false);
+        } finally {
+          e.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    window.openResetConfirmModal = function () {
+      closeModal('toolsModal');
+      document.getElementById('resetConfirmModal').classList.remove('hidden');
+    };
+
+    window.confirmResetDemoData = function () {
+      captureUndo();
+      state = getSeedData();
+      closeModal('resetConfirmModal');
+      renderAll();
+      persistState();
+      switchTab('today');
+      showToast('Demo data restored', 'indigo', true);
+    };
+
+    window.closeModal = function (id) {
+      document.getElementById(id).classList.add('hidden');
+    };
+
+    // ==================== CONFETTI & TOAST ====================
+    function fireConfetti(count = 55) {
+      const canvas = document.getElementById('confettiCanvas');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#4F46E5', '#059669', '#D97706', '#E11D48', '#0EA5E9'];
+      for (let i = 0; i < count; i++) {
+        confettiParticles.push({
+          x: canvas.width * 0.5 + (Math.random() - 0.5) * 260,
+          y: canvas.height * 0.28,
+          vx: (Math.random() - 0.5) * 10,
+          vy: (Math.random() - 1) * 8 - 2,
+          size: Math.random() * 6 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1,
+          gravity: 0.24
+        });
+      }
+      if (!confettiRunning) stepConfetti();
+    }
+
+    function stepConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      confettiRunning = true;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      confettiParticles.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.vy += p.gravity; p.alpha -= 0.016;
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, p.size, p.size * 0.65);
+      });
+      ctx.globalAlpha = 1;
+      confettiParticles = confettiParticles.filter(p => p.alpha > 0);
+      if (confettiParticles.length > 0) requestAnimationFrame(stepConfetti);
+      else confettiRunning = false;
+    }
+
+    function showToast(msg, tone = 'slate', allowUndo = false) {
+      const stack = document.getElementById('toastStack');
+      const map = {
+        emerald: 'bg-emerald-600 text-white',
+        indigo: 'bg-indigoMain text-white',
+        amber: 'bg-amber-600 text-white',
+        rose: 'bg-roseMain text-white',
+        slate: 'bg-ink text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl shadow-elevated text-xs font-bold ${map[tone] || map.slate}`;
+      el.innerHTML = `<span>${escapeHtml(msg)}</span>${allowUndo ? `<button onclick="undoAction(); this.parentElement.remove();" class="px-2 py-0.5 rounded-lg bg-white/25 hover:bg-white/35 text-[10.5px] font-extrabold">Undo</button>` : ''}`;
+      stack.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.2s ease';
+        setTimeout(() => el.remove(), 220);
+      }, 3200);
+    }
+
+    // ==================== BOOT ====================
+    switchTab(state.activeTab || 'today');
+    renderAll();
+    initCloudSync();
+  </script>
+</body>
+</html>
