@@ -3,488 +3,235 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" id="metaThemeColor" content="#F6F5F0">
 <title>Mudit Tracker</title>
-<meta name="theme-color" content="#F6F5F0" id="metaThemeColor">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
 <style>
-  /* ==================== DESIGN TOKENS: WARM STONE & DEEP SPRUCE ==================== */
   :root {
     --bg: #F6F5F0;
-    --bg-glow-1: rgba(15, 106, 87, 0.065);
-    --bg-glow-2: rgba(194, 120, 3, 0.055);
     --surface: #FFFFFF;
-    --surface-2: #F0EFE9;
-    --surface-hover: #EAE8E0;
-    --border: #E7E5DC;
-    --border-strong: #D2CFC4;
-    --text: #141513;
-    --text-2: #575B54;
-    --muted: #8C9088;
-
+    --surface-2: #ECEBE4;
+    --nav-bg: rgba(246, 245, 240, 0.88);
+    --text: #161A18;
+    --text-2: #525B56;
+    --muted: #7C857F;
+    --border: #E2E0D8;
+    --border-strong: #CECBC1;
     --spruce: #0F6A57;
-    --spruce-hover: #0B5546;
-    --spruce-soft: #EAF4F1;
-    --spruce-border: #B8DDD3;
-
+    --spruce-soft: rgba(15, 106, 87, 0.11);
+    --spruce-border: rgba(15, 106, 87, 0.28);
     --amber: #C27803;
-    --amber-soft: #FEF6E7;
-    --amber-border: #F5D79E;
-
+    --amber-soft: rgba(194, 120, 3, 0.12);
+    --amber-border: rgba(194, 120, 3, 0.30);
     --indigo: #4338CA;
-    --indigo-soft: #EEF2FF;
-    --indigo-border: #C7D2FE;
-
-    --rose: #DC2626;
-    --rose-soft: #FEF2F2;
-    --rose-border: #FECACA;
-
-    --skip-bg: #EFEFED;
-    --skip-fg: #73766F;
-
-    --shadow-sm: 0 1px 2px rgba(20, 21, 19, 0.04);
-    --shadow: 0 4px 20px -6px rgba(20, 21, 19, 0.07), 0 1px 3px rgba(20, 21, 19, 0.03);
-    --shadow-lg: 0 22px 50px -12px rgba(20, 21, 19, 0.2);
-
+    --indigo-soft: rgba(67, 56, 202, 0.10);
+    --indigo-border: rgba(67, 56, 202, 0.25);
+    --rose: #BE123C;
+    --rose-soft: rgba(190, 18, 60, 0.10);
+    --rose-border: rgba(190, 18, 60, 0.25);
+    --skip-fg: #64748B;
+    --skip-bg: #E2E8F0;
     --radius: 16px;
-    --radius-sm: 10px;
-    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
-    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-    --header-bg: rgba(246, 245, 240, 0.88);
-    --nav-bg: rgba(255, 255, 255, 0.92);
+    --shadow: 0 2px 10px rgba(14, 17, 16, 0.04);
+    --shadow-lg: 0 12px 32px rgba(14, 17, 16, 0.14);
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
-
-  html[data-theme="dark"] {
+  [data-theme="dark"] {
     --bg: #0E1110;
-    --bg-glow-1: rgba(45, 212, 163, 0.08);
-    --bg-glow-2: rgba(245, 158, 11, 0.05);
-    --surface: #161B19;
-    --surface-2: #1E2422;
-    --surface-hover: #262E2B;
-    --border: #262E2B;
-    --border-strong: #34403C;
-    --text: #F0F3F1;
-    --text-2: #A6B0AB;
-    --muted: #707B75;
-
+    --surface: #171B19;
+    --surface-2: #222724;
+    --nav-bg: rgba(14, 17, 16, 0.88);
+    --text: #ECEFEA;
+    --text-2: #A6B0AA;
+    --muted: #6F7873;
+    --border: #262C29;
+    --border-strong: #37403B;
     --spruce: #2DD4A3;
-    --spruce-hover: #52E0B6;
     --spruce-soft: rgba(45, 212, 163, 0.13);
-    --spruce-border: rgba(45, 212, 163, 0.34);
-
+    --spruce-border: rgba(45, 212, 163, 0.30);
     --amber: #F59E0B;
-    --amber-soft: rgba(245, 158, 11, 0.14);
-    --amber-border: rgba(245, 158, 11, 0.34);
-
+    --amber-soft: rgba(245, 158, 11, 0.13);
+    --amber-border: rgba(245, 158, 11, 0.32);
     --indigo: #818CF8;
     --indigo-soft: rgba(129, 140, 248, 0.14);
-    --indigo-border: rgba(129, 140, 248, 0.34);
-
-    --rose: #F87171;
-    --rose-soft: rgba(248, 113, 113, 0.14);
-    --rose-border: rgba(248, 113, 113, 0.34);
-
-    --skip-bg: #222926;
-    --skip-fg: #8C9792;
-
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-    --shadow: 0 6px 24px -8px rgba(0, 0, 0, 0.45);
-    --shadow-lg: 0 24px 60px -12px rgba(0, 0, 0, 0.65);
-
-    --header-bg: rgba(14, 17, 16, 0.88);
-    --nav-bg: rgba(22, 27, 25, 0.94);
+    --indigo-border: rgba(129, 140, 248, 0.30);
+    --rose: #FB7185;
+    --rose-soft: rgba(251, 113, 133, 0.14);
+    --rose-border: rgba(251, 113, 133, 0.30);
+    --skip-fg: #94A3B8;
+    --skip-bg: #252B28;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+    --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.50);
   }
 
-  /* ==================== RESET & BASE ==================== */
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-
-  html, body {
-    font-family: var(--font-sans);
-    background:
-      radial-gradient(880px 380px at 6% -6%, var(--bg-glow-1), transparent 65%),
-      radial-gradient(760px 340px at 96% -4%, var(--bg-glow-2), transparent 65%),
-      var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    line-height: 1.45;
-    overflow-x: hidden;
-    -webkit-font-smoothing: antialiased;
-    transition: background-color 0.22s ease, color 0.22s ease;
-  }
-
-  button, input, select, textarea { font: inherit; color: inherit; }
-  button { cursor: pointer; background: none; border: none; }
-  a { color: var(--indigo); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-
-  .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--text); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; min-height: 100%; }
+  button { font-family: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+  a { color: var(--spruce); text-decoration: none; }
   .hidden { display: none !important; }
+  .mono { font-family: var(--font-mono); }
 
-  .edit-only { display: none !important; }
-  body.editing .edit-only { display: inline-flex !important; }
-
-  /* ==================== HEADER ==================== */
-  .app-header {
-    position: sticky; top: 0; z-index: 40;
-    background: var(--header-bg);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-bottom: 1px solid var(--border);
-    transition: background-color 0.22s ease, border-color 0.22s ease;
-  }
-
-  .header-inner {
-    max-width: 1180px; margin: 0 auto;
-    padding: 10px 18px;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  }
-
-  .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
-  .brand-mark {
-    width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0;
-    background: linear-gradient(140deg, #0F6A57 0%, #19947A 100%);
-    color: #fff; font-weight: 800; font-size: 16px;
-    display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 4px 12px rgba(15, 106, 87, 0.28);
-  }
-  html[data-theme="dark"] .brand-mark {
-    background: linear-gradient(140deg, #10B981 0%, #2DD4A3 100%);
-    color: #091813;
-  }
-
+  /* ==================== HEADER & NAV ==================== */
+  .app-header { position: sticky; top: 0; z-index: 40; background: var(--nav-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); }
+  .header-inner { max-width: 1120px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-mark { width: 34px; height: 34px; border-radius: 10px; background: var(--spruce); color: #fff; font-weight: 800; font-size: 16px; display: grid; place-items: center; flex-shrink: 0; }
   .brand-info { min-width: 0; }
-  .brand-title-row { display: flex; align-items: center; gap: 6px; }
-  .brand-title {
-    font-size: 16px; font-weight: 800; letter-spacing: -0.02em;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    cursor: pointer; border-radius: 6px; padding: 1px 3px; margin-left: -3px;
-    transition: background 0.14s ease;
-  }
-  .brand-title:hover { background: var(--surface-2); }
-  .brand-sub {
-    font-family: var(--font-mono); font-variant-numeric: tabular-nums;
-    font-size: 11px; font-weight: 600; color: var(--text-2);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .brand-sub b { color: var(--spruce); }
-
-  /* Desktop Nav Pills */
-  .top-nav {
-    display: none; align-items: center; gap: 3px;
-    background: var(--surface-2); border: 1px solid var(--border);
-    padding: 3px; border-radius: 12px;
-  }
-  .nav-pill {
-    padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 650;
-    color: var(--text-2); transition: all 0.15s ease;
-    display: inline-flex; align-items: center; gap: 6px;
-  }
-  .nav-pill:hover { color: var(--text); }
-  .nav-pill.active {
-    background: var(--surface); color: var(--spruce);
-    box-shadow: var(--shadow-sm);
-  }
-
+  .brand-title-row { display: flex; align-items: center; gap: 4px; }
+  .brand-title { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+  .brand-sub { font-size: 11.5px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .top-nav { display: none; gap: 4px; background: var(--surface-2); padding: 4px; border-radius: 12px; border: 1px solid var(--border); }
+  .nav-pill { padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; color: var(--text-2); transition: all 0.14s ease; }
+  .nav-pill.active { background: var(--surface); color: var(--spruce); box-shadow: var(--shadow); }
   .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .sync-badge { display: none; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: var(--surface); border: 1px solid var(--border); color: var(--text-2); }
+  .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--spruce); }
+  .hdr-btn { padding: 6px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 700; background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+  .hdr-btn.active { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+  .hdr-icon-btn { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--border); color: var(--text-2); }
+  .challenge-bar-track { height: 3px; width: 100%; background: var(--surface-2); }
+  .challenge-bar-fill { height: 100%; background: var(--spruce); transition: width 0.3s ease; }
 
-  .hdr-btn {
-    min-height: 36px; padding: 0 11px; border-radius: 10px;
-    background: var(--surface); border: 1px solid var(--border);
-    color: var(--text-2); font-size: 12.5px; font-weight: 700;
-    display: inline-flex; align-items: center; gap: 5px;
-    transition: all 0.15s ease;
-  }
-  .hdr-btn:hover { border-color: var(--border-strong); color: var(--text); background: var(--surface-2); }
-  .hdr-btn.active {
-    background: var(--amber); border-color: var(--amber); color: #fff;
-  }
-  html[data-theme="dark"] .hdr-btn.active { color: #12100A; }
+  /* ==================== BANNERS & LAYOUT ==================== */
+  .banner-wrap { max-width: 1120px; margin: 12px auto 0; padding: 0 16px; }
+  .strip-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: 12px; font-size: 12.5px; font-weight: 650; border: 1px solid var(--border); }
+  .strip-banner.amber { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+  .strip-banner.spruce { background: var(--spruce-soft); border-color: var(--spruce-border); color: var(--spruce); }
 
-  .hdr-icon-btn {
-    width: 36px; height: 36px; border-radius: 10px;
-    background: var(--surface); border: 1px solid var(--border);
-    color: var(--text-2); display: inline-flex; align-items: center; justify-content: center;
-    transition: all 0.15s ease;
-  }
-  .hdr-icon-btn:hover { border-color: var(--border-strong); color: var(--text); background: var(--surface-2); }
+  .app-main { max-width: 1120px; margin: 0 auto; padding: 16px 16px 104px; }
+  .view-enter { animation: fadeIn 0.18s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .today-grid, .two-col { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+  .col-stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 
-  .sync-badge {
-    display: none; align-items: center; gap: 5px;
-    min-height: 30px; padding: 0 9px; border-radius: 999px;
-    background: var(--spruce-soft); border: 1px solid var(--spruce-border);
-    color: var(--spruce); font-size: 11px; font-weight: 700;
-  }
-  .sync-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--spruce); }
-
-  /* Razor-thin Challenge Progress Bar along header bottom */
-  .challenge-bar-track { width: 100%; height: 2.5px; background: var(--border); overflow: hidden; }
-  .challenge-bar-fill { height: 100%; background: var(--spruce); transition: width 0.35s ease; }
-
-  /* ==================== BANNERS ==================== */
-  .banner-wrap { max-width: 1180px; margin: 12px auto 0; padding: 0 18px; }
-  .strip-banner {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    padding: 10px 14px; border-radius: 12px; font-size: 12.5px; font-weight: 600;
-  }
-  .strip-banner.amber { background: var(--amber-soft); border: 1px solid var(--amber-border); color: var(--amber); }
-  .strip-banner.spruce { background: var(--spruce-soft); border: 1px solid var(--spruce-border); color: var(--spruce); }
-
-  /* ==================== LAYOUT ==================== */
-  .app-main { max-width: 1180px; margin: 0 auto; padding: 18px 18px 98px; }
-  .view-enter { animation: viewFade 0.2s ease-out; }
-  @keyframes viewFade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-
-  .today-grid { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
-  .col-stack { display: flex; flex-direction: column; gap: 18px; }
-  .two-col { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
-
-  /* ==================== CARDS ==================== */
-  .card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
-    transition: background-color 0.22s ease, border-color 0.22s ease;
-  }
-  .card-head {
-    display: flex; align-items: flex-start; justify-content: space-between;
-    gap: 10px; margin-bottom: 14px; flex-wrap: wrap;
-  }
+  /* ==================== CARDS & TYPOGRAPHY ==================== */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); min-width: 0; }
+  .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
   .card-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .card-title { font-size: 15px; font-weight: 800; letter-spacing: -0.015em; }
+  .card-title { font-size: 15.5px; font-weight: 800; letter-spacing: -0.015em; }
   .card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-  .card-acts { display: flex; align-items: center; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
+  .card-acts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .item-list { display: flex; flex-direction: column; gap: 8px; }
 
-  /* ==================== BADGES & BUTTONS ==================== */
-  .badge {
-    display: inline-flex; align-items: center; gap: 4px;
-    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
-    background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border);
-    white-space: nowrap;
-  }
+  /* ==================== BUTTONS & INPUTS ==================== */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 13px; border-radius: 10px; font-size: 13px; font-weight: 700; transition: all 0.13s ease; white-space: nowrap; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+  .btn-primary { background: var(--spruce); color: #fff; }
+  .btn-danger { background: var(--rose); color: #fff; }
+  .btn-soft { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-soft-spruce { background: var(--spruce-soft); color: var(--spruce); border: 1px solid var(--spruce-border); }
+  .btn-soft-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+  .btn-soft-indigo { background: var(--indigo-soft); color: var(--indigo); border: 1px solid var(--indigo-border); }
+  .btn-soft-rose { background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose-border); }
+  .mini-btn { width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-2); background: var(--surface-2); border: 1px solid var(--border); }
+  .mini-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .mini-btn.del:hover { color: var(--rose); background: var(--rose-soft); border-color: var(--rose-border); }
+
+  .edit-only { display: none; }
+  body.editing .edit-only { display: inline-flex; }
+
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 11px; }
+  .field-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .input, .select, .textarea { width: 100%; min-height: 38px; padding: 8px 11px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); color: var(--text); font-family: inherit; font-size: 13.5px; outline: none; }
+  .input:focus, .select:focus, .textarea:focus { border-color: var(--spruce); }
+  .textarea { min-height: 76px; resize: vertical; line-height: 1.45; }
+  .quick-add { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .quick-row { display: grid; gap: 8px; }
+  .quick-row.cols-3 { grid-template-columns: 1fr 1fr auto; }
+  .quick-row.cols-4 { grid-template-columns: 1fr 84px auto; }
+
+  /* ==================== BADGES & SEGMENTED BAR ==================== */
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border); white-space: nowrap; }
   .badge.spruce { background: var(--spruce-soft); color: var(--spruce); border-color: var(--spruce-border); }
   .badge.amber { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
   .badge.indigo { background: var(--indigo-soft); color: var(--indigo); border-color: var(--indigo-border); }
   .badge.rose { background: var(--rose-soft); color: var(--rose); border-color: var(--rose-border); }
 
-  .btn {
-    min-height: 38px; padding: 0 13px; border-radius: var(--radius-sm);
-    font-size: 12.5px; font-weight: 700;
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    transition: all 0.14s ease; white-space: nowrap;
-  }
-  .btn-sm { min-height: 32px; padding: 0 10px; font-size: 12px; border-radius: 8px; }
-  .btn-primary { background: var(--spruce); color: #fff; }
-  html[data-theme="dark"] .btn-primary { color: #091813; }
-  .btn-primary:hover { background: var(--spruce-hover); }
-  .btn-soft { background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border); }
-  .btn-soft:hover { background: var(--surface-hover); color: var(--text); }
-  .btn-soft-spruce { background: var(--spruce-soft); color: var(--spruce); border: 1px solid var(--spruce-border); }
-  .btn-soft-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
-  .btn-soft-indigo { background: var(--indigo-soft); color: var(--indigo); border: 1px solid var(--indigo-border); }
-  .btn-soft-rose { background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose-border); }
-  .btn-danger { background: var(--rose); color: #fff; }
-
-  .mini-btn {
-    width: 30px; height: 30px; border-radius: 8px;
-    display: inline-flex; align-items: center; justify-content: center;
-    background: var(--surface-2); color: var(--text-2); border: 1px solid transparent;
-    transition: all 0.12s ease; flex-shrink: 0;
-  }
-  .mini-btn:hover { background: var(--surface-hover); color: var(--text); border-color: var(--border); }
-  .mini-btn.del:hover, .mini-btn.del-always { color: var(--rose); background: var(--rose-soft); border-color: var(--rose-border); }
-
-  /* ==================== FORM CONTROLS ==================== */
-  .input, .select, .textarea {
-    width: 100%; min-height: 40px; padding: 8px 11px;
-    border-radius: var(--radius-sm); border: 1px solid var(--border);
-    background: var(--bg); color: var(--text); font-size: 13.5px;
-    outline: none; transition: border-color 0.14s ease, box-shadow 0.14s ease;
-  }
-  .input:focus, .select:focus, .textarea:focus {
-    border-color: var(--spruce); box-shadow: 0 0 0 3px var(--spruce-soft);
-  }
-  .textarea { min-height: 76px; resize: vertical; }
-  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
-  .field-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-2); }
-
-  /* ==================== SEGMENTED SUB-TABS ==================== */
-  .seg-bar {
-    display: inline-flex; align-items: center; gap: 4px;
-    background: var(--surface-2); border: 1px solid var(--border);
-    padding: 4px; border-radius: 12px; margin-bottom: 16px;
-    max-width: 100%; overflow-x: auto; scrollbar-width: none;
-  }
-  .seg-bar::-webkit-scrollbar { display: none; }
-  .seg-btn {
-    padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 700;
-    color: var(--text-2); white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
-    transition: all 0.15s ease;
-  }
-  .seg-btn:hover { color: var(--text); }
-  .seg-btn.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
-  .seg-count { font-family: var(--font-mono); font-size: 10.5px; padding: 1px 6px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); }
+  .seg-bar { display: flex; gap: 6px; padding: 4px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 16px; overflow-x: auto; }
+  .seg-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 12px; border-radius: 9px; font-size: 13px; font-weight: 700; color: var(--text-2); white-space: nowrap; }
+  .seg-btn.active { background: var(--surface); color: var(--spruce); box-shadow: var(--shadow); }
+  .seg-count { font-family: var(--font-mono); font-size: 11px; padding: 1px 6px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
   .seg-btn.active .seg-count { background: var(--spruce-soft); color: var(--spruce); }
 
-  /* ==================== REMEMBER LINE ==================== */
-  .remember-card {
-    background: linear-gradient(135deg, var(--amber-soft) 0%, var(--surface) 72%);
-    border-color: var(--amber-border);
-  }
-  .remember-text { font-size: 15.5px; font-weight: 750; letter-spacing: -0.015em; line-height: 1.4; margin-top: 6px; }
-  .remember-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; gap: 8px; }
+  /* ==================== REMEMBER, SCORE & TASKS ==================== */
+  .remember-card { background: linear-gradient(135deg, var(--amber-soft) 0%, var(--surface) 70%); border-color: var(--amber-border); }
+  .remember-text { font-size: 15px; font-weight: 700; line-height: 1.45; margin: 6px 0; }
+  .remember-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
 
-  /* ==================== DAILY SCORE HERO ==================== */
-  .score-hero { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .score-hero { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
   .ring-wrap { position: relative; width: 88px; height: 88px; flex-shrink: 0; }
   .ring-wrap svg { width: 88px; height: 88px; transform: rotate(-90deg); }
   .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-  .ring-pct { font-family: var(--font-mono); font-size: 20px; font-weight: 800; line-height: 1; }
-  .ring-lbl { font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-top: 3px; }
-  .score-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; flex: 1; min-width: 190px; }
-  .stat-tile { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 11px; }
-  .stat-tile b { font-family: var(--font-mono); font-size: 17px; font-weight: 800; display: block; line-height: 1.2; }
-  .stat-tile span { font-size: 11px; font-weight: 650; color: var(--muted); }
+  .ring-pct { font-family: var(--font-mono); font-size: 20px; font-weight: 800; color: var(--spruce); line-height: 1; }
+  .ring-lbl { font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+  .score-stats { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; min-width: 180px; }
+  .stat-tile { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 8px; text-align: center; }
+  .stat-tile b { display: block; font-family: var(--font-mono); font-size: 16px; font-weight: 800; }
+  .stat-tile span { font-size: 10.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
 
-  /* ==================== QUICK ADD ==================== */
-  .quick-add {
-    background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
-    padding: 10px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px;
-  }
-  .quick-row { display: grid; grid-template-columns: 1fr; gap: 8px; }
-  @media (min-width: 560px) {
-    .quick-row.cols-3 { grid-template-columns: 1fr 1.2fr auto; }
-    .quick-row.cols-4 { grid-template-columns: 1fr 1fr auto; }
-  }
-
-  /* ==================== TASKS ==================== */
-  .item-list { display: flex; flex-direction: column; gap: 9px; }
-  .task-row {
-    display: flex; align-items: flex-start; gap: 11px; padding: 12px;
-    border-radius: 12px; background: var(--bg); border: 1px solid var(--border);
-    transition: border-color 0.14s ease, opacity 0.14s ease;
-  }
-  .task-row:hover { border-color: var(--border-strong); }
-  .task-row.done { opacity: 0.68; }
-  .task-check {
-    width: 24px; height: 24px; border-radius: 7px; flex-shrink: 0; margin-top: 1px;
-    border: 2px solid var(--border-strong); background: var(--surface); color: #fff;
-    display: inline-flex; align-items: center; justify-content: center;
-    transition: all 0.15s ease;
-  }
-  .task-check:hover { border-color: var(--spruce); }
-  .task-check.checked { background: var(--spruce); border-color: var(--spruce); animation: pop 0.22s ease; }
-  html[data-theme="dark"] .task-check.checked { color: #091813; }
-  @keyframes pop { 0% { transform: scale(1); } 45% { transform: scale(0.84); } 80% { transform: scale(1.14); } 100% { transform: scale(1); } }
+  .task-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); }
+  .task-row.done { opacity: 0.6; }
+  .task-row.done .task-title { text-decoration: line-through; }
+  .task-check { width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--border-strong); background: var(--surface); display: grid; place-items: center; flex-shrink: 0; margin-top: 1px; color: #fff; }
+  .task-check.checked { background: var(--spruce); border-color: var(--spruce); }
   .task-body { flex: 1; min-width: 0; }
-  .task-title { font-size: 13.8px; font-weight: 650; word-break: break-word; }
-  .task-row.done .task-title { text-decoration: line-through; color: var(--muted); }
-  .meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 6px; }
+  .task-title { font-size: 13.5px; font-weight: 700; line-height: 1.35; }
+  .meta-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 5px; }
   .row-acts { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
 
-  /* Subtle hover actions on desktop when not in Edit mode */
-  .hover-acts { opacity: 0.7; transition: opacity 0.14s ease; }
-  .task-row:hover .hover-acts, body.editing .hover-acts { opacity: 1; }
-
-  /* ==================== HABITS (3-STATE CHECK) ==================== */
-  .habit-row {
-    display: flex; flex-direction: column; gap: 9px; padding: 12px;
-    border-radius: 12px; background: var(--bg); border: 1px solid var(--border);
-    transition: border-color 0.14s ease;
-  }
-  .habit-row:hover { border-color: var(--border-strong); }
-  .habit-top { display: flex; align-items: center; gap: 10px; }
-  .habit-name { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; word-break: break-word; }
-  .habit-status-btn {
-    width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
-    border: 1.5px dashed var(--border-strong); background: var(--surface);
-    display: inline-flex; align-items: center; justify-content: center;
-    font-size: 13px; font-weight: 800; transition: all 0.15s ease;
-  }
-  .habit-status-btn.done { background: var(--spruce); border: 1.5px solid var(--spruce); color: #fff; animation: pop 0.22s ease; }
-  html[data-theme="dark"] .habit-status-btn.done { color: #091813; }
-  .habit-status-btn.partial { background: var(--amber-soft); border: 1.5px solid var(--amber); color: var(--amber); }
-  .habit-status-btn.skip { background: var(--skip-bg); border: 1.5px solid var(--border-strong); color: var(--skip-fg); }
-
-  /* 3-State tactile pill switcher */
-  .tri-switch {
-    display: inline-flex; align-items: center; gap: 2px;
-    background: var(--surface); border: 1px solid var(--border);
-    padding: 2px; border-radius: 9px; flex-shrink: 0;
-  }
-  .tri-btn {
-    width: 30px; height: 28px; border-radius: 6px;
-    display: inline-flex; align-items: center; justify-content: center;
-    font-size: 13px; color: var(--muted); transition: all 0.12s ease;
-  }
-  .tri-btn:hover { color: var(--text); background: var(--surface-2); }
-  .tri-btn.on-done { background: var(--spruce-soft); color: var(--spruce); font-weight: 800; }
-  .tri-btn.on-partial { background: var(--amber-soft); color: var(--amber); font-weight: 800; }
-  .tri-btn.on-skip { background: var(--skip-bg); color: var(--skip-fg); font-weight: 800; }
-
-  /* 7-day mini square strip */
-  .strip-7 { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-  .sq-7 {
-    width: 24px; height: 22px; border-radius: 6px;
-    font-family: var(--font-mono); font-size: 10px; font-weight: 700;
-    background: var(--surface); border: 1px solid var(--border); color: var(--muted);
-    display: inline-flex; align-items: center; justify-content: center;
-    transition: transform 0.12s ease, background 0.12s ease;
-  }
-  .sq-7:hover { transform: scale(1.1); border-color: var(--border-strong); }
+  /* ==================== HABITS & MATRIX GRID ==================== */
+  .habit-row { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); }
+  .habit-top { display: flex; align-items: center; gap: 8px; }
+  .habit-status-btn { width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--border-strong); background: var(--surface); font-size: 13px; font-weight: 800; display: grid; place-items: center; flex-shrink: 0; }
+  .habit-status-btn.done { background: var(--spruce); border-color: var(--spruce); color: #fff; }
+  .habit-status-btn.partial { background: var(--amber); border-color: var(--amber); color: #fff; }
+  .habit-status-btn.skip { background: var(--skip-bg); border-color: var(--skip-fg); color: var(--skip-fg); }
+  .habit-name { flex: 1; font-size: 13.5px; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tri-switch { display: inline-flex; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 2px; gap: 2px; }
+  .tri-btn { width: 24px; height: 22px; border-radius: 6px; font-size: 11px; font-weight: 800; color: var(--muted); }
+  .tri-btn.on-done { background: var(--spruce); color: #fff; }
+  .tri-btn.on-partial { background: var(--amber); color: #fff; }
+  .tri-btn.on-skip { background: var(--skip-fg); color: #fff; }
+  .strip-7 { display: flex; gap: 4px; }
+  .sq-7 { width: 24px; height: 24px; border-radius: 6px; font-family: var(--font-mono); font-size: 10px; font-weight: 700; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+  .sq-7.today { border-color: var(--spruce); }
   .sq-7.done { background: var(--spruce); border-color: var(--spruce); color: #fff; }
-  html[data-theme="dark"] .sq-7.done { color: #091813; }
-  .sq-7.partial { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
-  .sq-7.skip { background: var(--skip-bg); color: var(--skip-fg); background-image: repeating-linear-gradient(-45deg, transparent, transparent 3px, rgba(128,128,128,0.14) 3px, rgba(128,128,128,0.14) 5px); }
-  .sq-7.today { outline: 2px solid var(--spruce); outline-offset: 1px; }
+  .sq-7.partial { background: var(--amber); border-color: var(--amber); color: #fff; }
+  .sq-7.skip { background: var(--skip-bg); color: var(--skip-fg); }
 
-  /* ==================== MONTHLY GRID MATRIX ==================== */
-  .month-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .month-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
   .month-nav { display: flex; align-items: center; gap: 8px; }
-  .month-label { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; min-width: 138px; text-align: center; }
-
-  .matrix-scroll {
-    overflow-x: auto; border: 1px solid var(--border); border-radius: 14px;
-    background: var(--surface); -webkit-overflow-scrolling: touch;
-  }
-  .matrix-table { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; }
-  .matrix-table th, .matrix-table td {
-    border-bottom: 1px solid var(--border); border-right: 1px solid var(--border);
-    padding: 0; text-align: center; vertical-align: middle;
-  }
+  .month-label { font-size: 15px; font-weight: 800; min-width: 126px; text-align: center; }
+  .matrix-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+  .matrix-table { border-collapse: collapse; font-size: 12px; min-width: 100%; }
+  .matrix-table th, .matrix-table td { border-bottom: 1px solid var(--border); padding: 6px 4px; text-align: center; }
   .matrix-table tr:last-child td { border-bottom: none; }
-  .matrix-table th:last-child, .matrix-table td:last-child { border-right: none; }
-
-  .sticky-col {
-    position: sticky; left: 0; z-index: 3; background: var(--surface);
-    min-width: 152px; max-width: 190px; text-align: left !important;
-    padding: 10px 12px !important; font-size: 13px; font-weight: 700;
-    box-shadow: 2px 0 0 var(--border);
-  }
-  th.sticky-col { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 800; }
-
-  .day-th {
-    min-width: 36px; width: 36px; padding: 7px 2px !important;
-    font-family: var(--font-mono); font-size: 10.5px; color: var(--muted);
-    background: var(--surface);
-  }
-  .day-th .dw { display: block; font-size: 9.5px; opacity: 0.8; }
-  .day-th .dn { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; align-items: center; justify-content: center; margin-top: 2px; font-weight: 700; color: var(--text-2); }
-  .day-th.today-col { background: var(--spruce-soft); }
-  .day-th.today-col .dn { background: var(--spruce); color: #fff; }
-  html[data-theme="dark"] .day-th.today-col .dn { color: #091813; }
-
-  .matrix-cell { width: 36px; height: 42px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; transition: background 0.12s ease; }
-  .matrix-cell:hover { background: var(--surface-2); }
-  .matrix-cell.done { background: var(--spruce-soft); color: var(--spruce); }
-  .matrix-cell.partial { background: var(--amber-soft); color: var(--amber); }
+  .sticky-col { position: sticky; left: 0; z-index: 2; background: var(--surface); text-align: left !important; padding: 8px 12px !important; font-weight: 700; min-width: 128px; border-right: 1px solid var(--border); white-space: nowrap; }
+  .day-th { min-width: 28px; font-family: var(--font-mono); color: var(--muted); }
+  .day-th .dw { display: block; font-size: 9px; font-weight: 600; }
+  .day-th .dn { display: block; font-size: 11px; font-weight: 700; color: var(--text-2); }
+  .day-th.today-col .dn { color: var(--spruce); }
+  .matrix-cell { width: 24px; height: 24px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); font-size: 11px; font-weight: 800; }
+  .matrix-cell.today-col { border-color: var(--spruce-border); }
+  .matrix-cell.done { background: var(--spruce); border-color: var(--spruce); color: #fff; }
+  .matrix-cell.partial { background: var(--amber); border-color: var(--amber); color: #fff; }
   .matrix-cell.skip { background: var(--skip-bg); color: var(--skip-fg); }
-  .matrix-cell.today-col { box-shadow: inset 1.5px 0 0 var(--spruce), inset -1.5px 0 0 var(--spruce); }
-  .sum-col { min-width: 58px; padding: 6px 8px !important; font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--text-2); background: var(--surface); }
+  .sum-col { font-family: var(--font-mono); font-weight: 700; padding: 6px 10px !important; border-left: 1px solid var(--border); white-space: nowrap; }
+  .legend-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 10px; font-size: 11.5px; color: var(--text-2); }
 
-  .legend-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 10px; font-size: 11.5px; color: var(--text-2); font-weight: 600; }
+  /* ==================== MISTAKES & CLUSTERS ==================== */
+  .mistake-card { padding: 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+  .mistake-reframed { font-size: 13.5px; font-weight: 700; line-height: 1.4; }
+  .mistake-raw { font-size: 12px; color: var(--muted); font-style: italic; }
+  .mistake-detail { font-size: 12.5px; color: var(--text-2); line-height: 1.45; display: flex; flex-direction: column; gap: 3px; padding-top: 4px; border-top: 1px solid var(--border); }
+  .cluster-card { padding: 14px; border-radius: 13px; background: var(--bg); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; border-left: 4px solid var(--indigo); }
+  .cluster-card.rank-1 { border-left-color: var(--rose); }
+  .cluster-card.rank-2 { border-left-color: var(--amber); }
 
   /* ==================== WEEKLY GOALS ==================== */
   .wg-row {
-    display: flex; align-items: center; gap: 12px; padding: 11px 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px;
     border-radius: 12px; background: var(--bg); border: 1px solid var(--border); flex-wrap: wrap;
   }
   .wg-info { flex: 1; min-width: 140px; }
@@ -716,6 +463,9 @@
   // ==================== CONSTANTS ====================
   const STORAGE_KEY = 'mudit_tracker_os_v2';
   const LEGACY_KEY = 'mudit_tracker_site_v1';
+  const AI_KEY_STORAGE = 'mt_gemini_key';
+  const AI_MODEL_STORAGE = 'mt_gemini_model';
+  const DEFAULT_AI_MODEL = 'gemini-2.5-flash';
   const MAX_TODAY = 4;
   const SKILL_CATS = ['Hard / Technical', 'Business / Domain', 'Soft / Leverage'];
   const SKILL_STATES = ['To Learn', 'Learning', 'Done'];
@@ -738,7 +488,8 @@
     down: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
     check: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>',
     x: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>',
-    send: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 5l7 7-7 7"/></svg>'
+    send: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 5l7 7-7 7"/></svg>',
+    spark: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>'
   };
 
   // ==================== DATE & UTILS ====================
@@ -766,7 +517,7 @@
 
   const mondayOfISO = (iso) => {
     const d = fromISO(iso);
-    const day = d.getDay(); // 0=Sun..6=Sat
+    const day = d.getDay();
     const diff = day === 0 ? -6 : 1 - day;
     d.setDate(d.getDate() + diff);
     return toISO(d);
@@ -780,6 +531,128 @@
     const d = fromISO(iso);
     return `${MONTH_SHORT[d.getMonth()]} ${d.getDate()}`;
   };
+
+  // ==================== AI ASSISTANT (GEMINI) ====================
+  const getAiKey = () => (localStorage.getItem(AI_KEY_STORAGE) || '').trim();
+  const getAiModel = () => (localStorage.getItem(AI_MODEL_STORAGE) || DEFAULT_AI_MODEL).trim() || DEFAULT_AI_MODEL;
+
+  async function callGeminiJSON(prompt) {
+    const key = getAiKey();
+    if (!key) {
+      throw new Error('Add your Gemini API Key in Settings first.');
+    }
+    const model = getAiModel();
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          temperature: 0.25
+        }
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data?.error?.message || `Gemini HTTP ${res.status}`);
+    }
+    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    if (!text) throw new Error('Empty response from Gemini.');
+    const cleaned = text.trim().replace(/^```json\s*/i, '').replace(/```$/, '').trim();
+    return JSON.parse(cleaned);
+  }
+
+  async function reframeMistakeById(id) {
+    const m = state.mistakes.find((x) => x.id === id);
+    if (!m) return;
+    if (!getAiKey()) {
+      showToast('Add your Gemini API Key in Settings to use AI Reframe');
+      return;
+    }
+    aiBusyMistakeId = id;
+    render();
+    try {
+      const prompt = `You are a sharp, objective personal performance coach.
+Reframe the following raw mistake note into a concise, constructive learning entry.
+Return ONLY a valid JSON object with these exact keys:
+- "reframed": one clear, non-judgmental sentence describing what happened objectively (max 140 chars)
+- "category": short 1-3 word category (e.g., "Focus / Distraction", "Time Management", "Planning", "Energy / Sleep", "Communication", "Execution")
+- "rootCause": one short line on why it likely happened
+- "fix": one concrete, actionable rule to prevent repeating it
+
+Raw mistake: ${JSON.stringify(m.raw)}`;
+      const out = await callGeminiJSON(prompt);
+      m.reframed = String(out.reframed || m.raw).trim();
+      m.category = String(out.category || 'General').trim();
+      m.rootCause = String(out.rootCause || '').trim();
+      m.fix = String(out.fix || '').trim();
+      save();
+      showToast('Mistake reframed with AI');
+    } catch (err) {
+      showToast('AI error: ' + err.message);
+    } finally {
+      aiBusyMistakeId = null;
+      render();
+    }
+  }
+
+  async function analyzeMistakePatterns(rangeDays) {
+    if (!getAiKey()) {
+      showToast('Add your Gemini API Key in Settings first');
+      return;
+    }
+    const cutoff = addDaysISO(todayISO(), -(rangeDays - 1));
+    const subset = state.mistakes.filter((m) => m.date >= cutoff);
+    if (!subset.length) {
+      showToast(`No mistakes logged in the last ${rangeDays} days`);
+      return;
+    }
+    aiBusyClusters = true;
+    render();
+    try {
+      const compact = subset.map((m) => ({
+        id: m.id,
+        date: m.date,
+        text: m.reframed || m.raw,
+        category: m.category || 'General'
+      }));
+      const prompt = `Analyze these personal mistake logs from the last ${rangeDays} days.
+Group repeating or similar mistakes together into patterns (even if worded differently).
+Rank them from #1 (most frequent / highest impact) down.
+Return ONLY a valid JSON object with a single key "clusters" containing an array of objects, each with:
+- "rank": integer starting at 1
+- "patternTitle": short punchy name for the repeating mistake
+- "count": integer number of logs in this cluster
+- "mistakeIds": array of matching "id" strings from the input
+- "whyItKeepsHappening": one concise sentence explaining the underlying loop
+- "oneRuleToFixIt": one specific, enforceable rule to break this loop
+
+Logs: ${JSON.stringify(compact)}`;
+      const out = await callGeminiJSON(prompt);
+      const clusters = Array.isArray(out.clusters) ? out.clusters : [];
+      state.mistakeClusters = {
+        updatedAt: todayISO(),
+        rangeDays,
+        items: clusters.map((c, idx) => ({
+          rank: Number(c.rank) || idx + 1,
+          patternTitle: String(c.patternTitle || 'Recurring Pattern').trim(),
+          count: Number(c.count) || (Array.isArray(c.mistakeIds) ? c.mistakeIds.length : 1),
+          mistakeIds: Array.isArray(c.mistakeIds) ? c.mistakeIds.map(String) : [],
+          whyItKeepsHappening: String(c.whyItKeepsHappening || '').trim(),
+          oneRuleToFixIt: String(c.oneRuleToFixIt || '').trim()
+        })).sort((a, b) => a.rank - b.rank)
+      };
+      save();
+      showToast(`Found ${state.mistakeClusters.items.length} recurring pattern(s)`);
+    } catch (err) {
+      showToast('AI error: ' + err.message);
+    } finally {
+      aiBusyClusters = false;
+      render();
+    }
+  }
 
   // ==================== DEFAULT DATA ====================
   function makeStarterState() {
@@ -837,6 +710,8 @@
         { id: 'M-1', name: 'Sleep Hours', unit: 'hrs', min: 0, max: 12, step: 0.5, target: 8, values: {} },
         { id: 'M-2', name: 'Deep Work', unit: 'hrs', min: 0, max: 16, step: 0.5, target: 6, values: {} }
       ],
+      mistakes: [],
+      mistakeClusters: { updatedAt: '', rangeDays: 7, items: [] },
       dailyLog: []
     };
   }
@@ -863,6 +738,8 @@
       goals: [],
       skills: [],
       metrics: [],
+      mistakes: [],
+      mistakeClusters: { updatedAt: '', rangeDays: 7, items: [] },
       dailyLog: []
     };
   }
@@ -973,6 +850,20 @@
       target: (m.target === '' || m.target === null || m.target === undefined) ? null : Number(m.target),
       values: (m.values && typeof m.values === 'object') ? m.values : {}
     })) : [];
+    d.mistakes = Array.isArray(raw.mistakes) ? raw.mistakes.map((m) => ({
+      id: m.id || uid('MK'),
+      date: m.date || todayISO(),
+      raw: String(m.raw || '').trim(),
+      reframed: String(m.reframed || '').trim(),
+      category: String(m.category || '').trim(),
+      rootCause: String(m.rootCause || '').trim(),
+      fix: String(m.fix || '').trim()
+    })).filter((m) => m.raw || m.reframed) : [];
+    d.mistakeClusters = (raw.mistakeClusters && typeof raw.mistakeClusters === 'object') ? {
+      updatedAt: String(raw.mistakeClusters.updatedAt || ''),
+      rangeDays: Number(raw.mistakeClusters.rangeDays) || 7,
+      items: Array.isArray(raw.mistakeClusters.items) ? raw.mistakeClusters.items : []
+    } : { updatedAt: '', rangeDays: 7, items: [] };
     d.dailyLog = Array.isArray(raw.dailyLog) ? raw.dailyLog : [];
     recalcLT(d);
     if (d.rememberLines.length && d.lineIndex >= d.rememberLines.length) d.lineIndex = 0;
@@ -1015,10 +906,14 @@
   let gridEditHabits = false;
   let gridMonth = { y: new Date().getFullYear(), m: new Date().getMonth() };
   let metricMonth = { y: new Date().getFullYear(), m: new Date().getMonth() };
-  let metricSelectedDay = {}; // metricId -> ISO
+  let metricSelectedDay = {};
   let notedFilterTag = 'All';
   let notedFilterPri = 'All';
   let notedSearch = '';
+  let mistakeFilterCat = 'All';
+  let clusterRangeDays = 7;
+  let aiBusyMistakeId = null;
+  let aiBusyClusters = false;
   let undoSnapshot = null;
   let toastTimer = null;
   let rolloverDismissed = false;
@@ -1098,7 +993,6 @@
     else h.logs[iso] = next;
   }
 
-  // Habit streak: skip bridges/freezes without breaking or incrementing
   function calcHabitStreak(h) {
     const today = todayISO();
     const startISO = state.challenge.startDate;
@@ -1108,9 +1002,7 @@
     let current = 0;
     let cursor = today;
     const tStatus = getHabitStatus(h, today);
-    if (tStatus === '' || tStatus === 'skip') {
-      cursor = addDaysISO(today, -1);
-    }
+    if (tStatus === '' || tStatus === 'skip') cursor = addDaysISO(today, -1);
     let guard = 0;
     while (cursor >= earliest && guard < 1500) {
       const st = getHabitStatus(h, cursor);
@@ -1120,7 +1012,6 @@
       guard++;
     }
 
-    // Best streak across recorded span
     let best = current, run = 0;
     if (allDates.length) {
       let c = earliest;
@@ -1128,7 +1019,7 @@
       while (c <= today && g < 1500) {
         const st = getHabitStatus(h, c);
         if (st === 'done' || st === 'partial') { run++; if (run > best) best = run; }
-        else if (st === 'skip') { /* bridge */ }
+        else if (st === 'skip') { }
         else run = 0;
         c = addDaysISO(c, 1);
         g++;
@@ -1137,7 +1028,6 @@
     return { current, best };
   }
 
-  // Score across given habit list and ISO range [startISO..endISO]
   function calcRangeHabitScore(habitsList, startISO, endISO) {
     if (!habitsList.length || startISO > endISO) return { pct: 0, num: 0, den: 0, done: 0, partial: 0, skip: 0 };
     let num = 0, den = 0, done = 0, partial = 0, skip = 0;
@@ -1211,7 +1101,6 @@
       b.classList.toggle('active', b.dataset.tab === activeTab);
     });
 
-    // Mobile nav icons + labels
     const tabs = [
       ['today', 'Today'], ['grid', 'Grid'], ['plan', 'Plan'], ['insights', 'Insights'], ['settings', 'Settings']
     ];
@@ -1220,7 +1109,6 @@
       if (el) el.innerHTML = `${ICON[k]}<span>${lbl}</span>`;
     });
 
-    // Banners
     const bs = document.getElementById('bannerSlot');
     let banners = '';
     if (editMode) {
@@ -1250,7 +1138,6 @@
 
     const bestHabitStreak = state.habits.reduce((m, h) => Math.max(m, calcHabitStreak(h).best), 0);
 
-    // Remember line
     const rLine = state.rememberLines[state.lineIndex] || null;
     const rememberHtml = `
       <section class="card remember-card">
@@ -1276,7 +1163,6 @@
           </div>` : ''}
       </section>`;
 
-    // Today's Top Priorities
     const stGoals = state.goals.filter((g) => g.horizon === 'Short-Term');
     const tasksHtml = state.todayTasks.length ? state.todayTasks.map((t, idx) => {
       const done = t.status === 'Done';
@@ -1302,9 +1188,8 @@
         </div>`;
     }).join('') : `<div class="empty">No priorities yet today. Add up to 4 high-leverage tasks above.</div>`;
 
-    // 7-day strip helper dates
     const last7 = Array.from({ length: 7 }, (_, i) => addDaysISO(today, -(6 - i)));
-    const habitsHtml = displayedHabits.length ? displayedHabits.map((h, idx) => {
+    const habitsHtml = displayedHabits.length ? displayedHabits.map((h) => {
       const st = getHabitStatus(h, today);
       const streak = calcHabitStreak(h);
       const stGlyph = st === 'done' ? '✓' : st === 'partial' ? '◐' : st === 'skip' ? '✕' : '';
@@ -1339,7 +1224,6 @@
         </div>`;
     }).join('') : `<div class="empty">No active habits yet. Add one below to start tracking streaks.</div>`;
 
-    // This Week's Goals strip
     const wkStart = mondayOfISO(today);
     const wgHtml = state.weeklyGoals.length ? state.weeklyGoals.map((w) => {
       const cur = Number(w.logs?.[wkStart] || 0);
@@ -1360,6 +1244,8 @@
           </div>
         </div>`;
     }).join('') : `<div class="card-sub" style="display:flex;justify-content:space-between;align-items:center;"><span>No weekly quota goals yet.</span><button class="btn btn-sm btn-soft" data-action="goto-grid">+ Add</button></div>`;
+
+    const todayMistakes = state.mistakes.filter((m) => m.date === today);
 
     return `
       <div class="today-grid view-enter">
@@ -1388,6 +1274,23 @@
               </div>
             </form>
             <div class="item-list">${tasksHtml}</div>
+          </section>
+
+          <section class="card">
+            <div class="card-head" style="margin-bottom:10px;">
+              <div>
+                <div class="card-title-row">
+                  <h2 class="card-title">Quick Mistake Log</h2>
+                  <span class="badge rose mono">${todayMistakes.length} today</span>
+                </div>
+                <p class="card-sub">${getAiKey() ? 'AI auto-reframes on save.' : 'Saves offline. Add Gemini API Key in Settings for AI reframing.'}</p>
+              </div>
+              <button class="btn btn-sm btn-soft" data-action="goto-mistakes">View All</button>
+            </div>
+            <form id="quickMistakeForm" style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input class="input" id="quickMistakeInput" placeholder="What went wrong or slipped just now?" style="flex:1;min-width:180px;">
+              <button class="btn btn-soft-rose" type="submit">${ICON.spark} Log</button>
+            </form>
           </section>
         </div>
 
@@ -1567,13 +1470,14 @@
       </div>`;
   }
 
-  // ==================== TAB 3: PLAN (Noted | Goals | Skills) ====================
+  // ==================== TAB 3: PLAN (Noted | Goals | Skills | Mistakes) ====================
   function renderPlan() {
     const seg = `
       <div class="seg-bar">
         <button class="seg-btn ${planSub==='noted'?'active':''}" data-action="plan-sub" data-sub="noted">Noted <span class="seg-count">${state.notedTasks.length}</span></button>
         <button class="seg-btn ${planSub==='goals'?'active':''}" data-action="plan-sub" data-sub="goals">Goals <span class="seg-count">${state.goals.length}</span></button>
         <button class="seg-btn ${planSub==='skills'?'active':''}" data-action="plan-sub" data-sub="skills">Skills <span class="seg-count">${state.skills.length}</span></button>
+        <button class="seg-btn ${planSub==='mistakes'?'active':''}" data-action="plan-sub" data-sub="mistakes">Mistakes <span class="seg-count">${state.mistakes.length}</span></button>
       </div>`;
 
     let body = '';
@@ -1698,7 +1602,7 @@
             </div>
           </section>
         </div>`;
-    } else {
+    } else if (planSub === 'skills') {
       body = `
         <section class="card">
           <div class="card-head">
@@ -1727,17 +1631,69 @@
               </div>`;
           }).join('')}
         </section>`;
+    } else {
+      const cats = ['All', ...Array.from(new Set(state.mistakes.map((m) => m.category || 'Uncategorized')))];
+      const list = state.mistakes.filter((m) => {
+        if (mistakeFilterCat === 'All') return true;
+        return (m.category || 'Uncategorized') === mistakeFilterCat;
+      });
+      body = `
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Mistakes Log</h2>
+              <p class="card-sub">Write the raw slip. AI reframes it into root cause + one clear fix.</p>
+            </div>
+            <button class="btn btn-sm btn-soft-rose" data-action="goto-mistake-insights">${ICON.spark} Analyze Patterns</button>
+          </div>
+          <form class="quick-add" id="addMistakeForm">
+            <textarea class="textarea" id="newMistakeRaw" placeholder="Be honest: what mistake or slip did you make?" style="min-height:60px;" required></textarea>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="card-sub">${getAiKey() ? `Connected: ${esc(getAiModel())}` : 'No Gemini API Key saved yet (Settings → AI Assistant)'}</span>
+              <button class="btn btn-primary" type="submit">${ICON.spark} Save${getAiKey() ? ' & Reframe' : ''}</button>
+            </div>
+          </form>
+          ${state.mistakes.length ? `
+            <div class="chip-row" style="margin-bottom:14px;">
+              ${cats.map((c) => `<button class="chip ${mistakeFilterCat===c?'active':''}" data-action="mistake-cat" data-val="${esc(c)}">${esc(c)}</button>`).join('')}
+            </div>` : ''}
+          <div class="item-list">
+            ${list.length ? list.map((m) => {
+              const busy = aiBusyMistakeId === m.id;
+              return `
+                <div class="mistake-card">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                    <div class="meta-row" style="margin-top:0;">
+                      <span class="badge mono">${esc(m.date)}</span>
+                      <span class="badge ${m.category?'indigo':''}">${esc(m.category || 'Uncategorized')}</span>
+                    </div>
+                    <div class="row-acts">
+                      <button class="btn btn-sm btn-soft-indigo" data-action="reframe-mistake" data-id="${esc(m.id)}" ${busy?'disabled':''}>${ICON.spark} ${busy?'Reframing…':(m.reframed?'Re-frame':'Reframe with AI')}</button>
+                      <button class="mini-btn del" data-action="del-mistake" data-id="${esc(m.id)}" title="Delete">${ICON.trash}</button>
+                    </div>
+                  </div>
+                  ${m.reframed ? `<div class="mistake-reframed">${esc(m.reframed)}</div><div class="mistake-raw">Raw: “${esc(m.raw)}”</div>` : `<div class="mistake-reframed">${esc(m.raw)}</div>`}
+                  ${(m.rootCause || m.fix) ? `
+                    <div class="mistake-detail">
+                      ${m.rootCause ? `<div><b>Root cause:</b> ${esc(m.rootCause)}</div>` : ''}
+                      ${m.fix ? `<div><b>Next rule:</b> ${esc(m.fix)}</div>` : ''}
+                    </div>` : ''}
+                </div>`;
+            }).join('') : `<div class="empty">No mistakes logged yet. Every slip you capture becomes pattern data you can actually fix.</div>`}
+          </div>
+        </section>`;
     }
 
     return `<div class="view-enter">${seg}${body}</div>`;
   }
 
-  // ==================== TAB 4: INSIGHTS (Analytics | Metrics) ====================
+  // ==================== TAB 4: INSIGHTS (Analytics | Metrics | Mistakes) ====================
   function renderInsights() {
     const seg = `
       <div class="seg-bar">
         <button class="seg-btn ${insightSub==='analytics'?'active':''}" data-action="insight-sub" data-sub="analytics">Analytics</button>
         <button class="seg-btn ${insightSub==='metrics'?'active':''}" data-action="insight-sub" data-sub="metrics">Metrics <span class="seg-count">${state.metrics.length}</span></button>
+        <button class="seg-btn ${insightSub==='mistakes'?'active':''}" data-action="insight-sub" data-sub="mistakes">Mistakes <span class="seg-count">${state.mistakes.length}</span></button>
       </div>`;
 
     let body = '';
@@ -1763,7 +1719,6 @@
       const lowest = perHabit.length > 1 ? perHabit[perHabit.length - 1] : strongest;
       const overall = calcOverallDayStreak();
 
-      // Weekly Consistency inline SVG Bar Chart (last 8 ISO weeks)
       const weeks = Array.from({ length: 8 }, (_, i) => {
         const ws = addDaysISO(wkStart, -(7 - i) * 7);
         const we = addDaysISO(ws, 6);
@@ -1858,7 +1813,7 @@
             }).join('') : `<div class="empty">No archived days yet. Use <b>Log Today &amp; Reset</b> at end of day.</div>`}
           </div>
         </section>`;
-    } else {
+    } else if (insightSub === 'metrics') {
       const { y, m } = metricMonth;
       const totDays = daysInMonth(y, m);
       const today = todayISO();
@@ -1965,6 +1920,41 @@
           <button class="btn btn-sm btn-primary" data-action="add-metric">+ Add Metric</button>
         </div>
         <div class="col-stack">${cards}</div>`;
+    } else {
+      const cutoff = addDaysISO(todayISO(), -(clusterRangeDays - 1));
+      const inWindow = state.mistakes.filter((m) => m.date >= cutoff);
+      const cl = state.mistakeClusters || { updatedAt: '', rangeDays: 7, items: [] };
+
+      body = `
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Top Recurring Mistakes</h2>
+              <p class="card-sub">${inWindow.length} mistake(s) in last ${clusterRangeDays} days${cl.updatedAt ? ` · Last analyzed ${cl.updatedAt} (${cl.rangeDays}d window)` : ''}</p>
+            </div>
+            <div class="card-acts">
+              <button class="chip ${clusterRangeDays===7?'active':''}" data-action="cluster-range" data-days="7">7d</button>
+              <button class="chip ${clusterRangeDays===30?'active':''}" data-action="cluster-range" data-days="30">30d</button>
+              <button class="btn btn-sm btn-primary" data-action="analyze-mistakes" ${aiBusyClusters?'disabled':''}>${ICON.spark} ${aiBusyClusters?'Analyzing…':'Analyze Patterns'}</button>
+            </div>
+          </div>
+          <div class="item-list">
+            ${cl.items.length ? cl.items.map((c) => `
+              <div class="cluster-card rank-${c.rank <= 3 ? c.rank : 3}">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="badge ${c.rank===1?'rose':c.rank===2?'amber':'indigo'} mono">#${c.rank}</span>
+                    <strong style="font-size:15px;">${esc(c.patternTitle)}</strong>
+                  </div>
+                  <span class="badge mono">${c.count}× repeated</span>
+                </div>
+                <div class="mistake-detail">
+                  ${c.whyItKeepsHappening ? `<div><b>Why it repeats:</b> ${esc(c.whyItKeepsHappening)}</div>` : ''}
+                  ${c.oneRuleToFixIt ? `<div><b>One rule to fix it:</b> ${esc(c.oneRuleToFixIt)}</div>` : ''}
+                </div>
+              </div>`).join('') : `<div class="empty">${state.mistakes.length ? 'Click <b>Analyze Patterns</b> to let AI cluster and rank your repeating mistakes.' : 'Log a few mistakes in <b>Today</b> or <b>Plan → Mistakes</b> first, then run Analyze Patterns.'}</div>`}
+          </div>
+        </section>`;
     }
 
     return `<div class="view-enter">${seg}${body}</div>`;
@@ -1973,9 +1963,35 @@
   // ==================== TAB 5: SETTINGS ====================
   function renderSettings() {
     const ch = state.challenge;
+    const savedKey = getAiKey();
+    const savedModel = getAiModel();
     return `
       <div class="two-col view-enter">
         <div class="col-stack">
+          <section class="card">
+            <div class="card-head">
+              <h2 class="card-title">AI Assistant (Gemini)</h2>
+              <span class="badge ${savedKey?'spruce':'amber'}">${savedKey?'Key Saved':'Not Configured'}</span>
+            </div>
+            <p style="font-size:12px;color:var(--text-2);margin-bottom:12px;line-height:1.5;">
+              Stored <b>only on this device</b> in localStorage—never saved in GitHub or synced. Get a free key from Google AI Studio.
+            </p>
+            <form id="aiSettingsForm">
+              <div class="field">
+                <label class="field-label">Gemini API Key</label>
+                <input class="input mono" id="aiKeyInput" type="password" value="${esc(savedKey)}" placeholder="AIza...">
+              </div>
+              <div class="field">
+                <label class="field-label">Model ID</label>
+                <input class="input mono" id="aiModelInput" value="${esc(savedModel)}" placeholder="gemini-2.5-flash">
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="submit" class="btn btn-primary">Save AI Settings</button>
+                ${savedKey ? `<button type="button" class="btn btn-soft-rose" data-action="clear-ai-key">Clear Key</button>` : ''}
+              </div>
+            </form>
+          </section>
+
           <section class="card">
             <div class="card-head">
               <h2 class="card-title">Challenge Configuration</h2>
@@ -2083,8 +2099,8 @@
             </div>
             <div style="padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--border);font-size:12px;color:var(--text-2);line-height:1.55;">
               <strong>Install on Phone:</strong><br>
-              • <b>iPhone (Safari):</b> Open link → <b>Share</b> → <b>Add to Home Screen</b>.<br>
-              • <b>Android (Chrome):</b> Open link → <b>⋮ Menu</b> → <b>Add to Home screen / Install</b>.
+              - <b>iPhone (Safari):</b> Open link → <b>Share</b> → <b>Add to Home Screen</b>.<br>
+              - <b>Android (Chrome):</b> Open link → <b>⋮ Menu</b> → <b>Add to Home screen / Install</b>.
             </div>
           </section>
         </div>
@@ -2101,9 +2117,7 @@
       requestAnimationFrame(() => {
         const scroller = document.getElementById('matrixScroll');
         const col = scroller?.querySelector('[data-day-col="' + todayISO() + '"]');
-        if (scroller && col) {
-          scroller.scrollLeft = Math.max(0, col.offsetLeft - 180);
-        }
+        if (scroller && col) scroller.scrollLeft = Math.max(0, col.offsetLeft - 180);
       });
     }
     else if (activeTab === 'plan') app.innerHTML = renderPlan();
@@ -2164,6 +2178,8 @@
     }
     else if (act === 'open-backup') { activeTab = 'settings'; render(); }
     else if (act === 'goto-grid') { activeTab = 'grid'; render(); }
+    else if (act === 'goto-mistakes') { activeTab = 'plan'; planSub = 'mistakes'; render(); }
+    else if (act === 'goto-mistake-insights') { activeTab = 'insights'; insightSub = 'mistakes'; render(); }
     else if (act === 'plan-sub') { planSub = el.dataset.sub; render(); }
     else if (act === 'insight-sub') { insightSub = el.dataset.sub; render(); }
     else if (act === 'edit-title') {
@@ -2173,6 +2189,22 @@
           <div class="field"><label class="field-label">Title</label><input class="input" id="rnTitleInp" value="${esc(state.challenge.title)}" required></div>
           <div class="modal-foot"><button type="button" class="btn btn-soft" data-action="close-modal">Cancel</button><button type="submit" class="btn btn-primary">Save</button></div>
         </form>`);
+    }
+
+    // AI / Mistakes
+    else if (act === 'reframe-mistake') { reframeMistakeById(id); }
+    else if (act === 'del-mistake') {
+      pushUndo('Removed mistake');
+      state.mistakes = state.mistakes.filter((m) => m.id !== id);
+      save(); render();
+    }
+    else if (act === 'mistake-cat') { mistakeFilterCat = el.dataset.val; render(); }
+    else if (act === 'cluster-range') { clusterRangeDays = Number(el.dataset.days) || 7; render(); }
+    else if (act === 'analyze-mistakes') { analyzeMistakePatterns(clusterRangeDays); }
+    else if (act === 'clear-ai-key') {
+      localStorage.removeItem(AI_KEY_STORAGE);
+      render();
+      showToast('Gemini API key cleared from this device');
     }
 
     // Remember lines
@@ -2549,7 +2581,7 @@
     else if (act === 'confirm-clear-all') {
       openModal(`
         <div class="modal-head"><h3>Clear All Data?</h3><button class="mini-btn" data-action="close-modal">${ICON.x}</button></div>
-        <p style="font-size:13px;color:var(--text-2);">Deletes all tasks, habits, logs, goals, skills, and metrics so you start completely blank (Undo available for 6s).</p>
+        <p style="font-size:13px;color:var(--text-2);">Deletes all tasks, habits, logs, goals, skills, metrics, and mistakes so you start completely blank (Undo available for 6s).</p>
         <div class="modal-foot"><button class="btn btn-soft" data-action="close-modal">Cancel</button><button class="btn btn-danger" data-action="do-clear-all">Clear Everything</button></div>`);
     }
     else if (act === 'do-clear-all') {
@@ -2558,7 +2590,6 @@
     }
   });
 
-  // Hover/tap tooltip for Weekly Consistency SVG bars
   document.addEventListener('pointerover', (e) => {
     const g = e.target.closest('.wk-bar-g');
     const tip = document.getElementById('wkTooltip');
@@ -2589,7 +2620,27 @@
     }
 
     const fid = f.id;
-    if (fid === 'renameTitleForm') {
+    if (fid === 'aiSettingsForm') {
+      const key = document.getElementById('aiKeyInput').value.trim();
+      const model = document.getElementById('aiModelInput').value.trim() || DEFAULT_AI_MODEL;
+      if (key) localStorage.setItem(AI_KEY_STORAGE, key);
+      else localStorage.removeItem(AI_KEY_STORAGE);
+      localStorage.setItem(AI_MODEL_STORAGE, model);
+      render();
+      showToast('AI settings saved on this device');
+    }
+    else if (fid === 'quickMistakeForm' || fid === 'addMistakeForm') {
+      const inp = fid === 'quickMistakeForm' ? document.getElementById('quickMistakeInput') : document.getElementById('newMistakeRaw');
+      const raw = inp.value.trim();
+      if (!raw) return;
+      const id = uid('MK');
+      state.mistakes.unshift({ id, date: todayISO(), raw, reframed: '', category: '', rootCause: '', fix: '' });
+      save();
+      render();
+      if (getAiKey()) reframeMistakeById(id);
+      else showToast('Mistake logged');
+    }
+    else if (fid === 'renameTitleForm') {
       const v = document.getElementById('rnTitleInp').value.trim();
       if (v) { state.challenge.title = v; save(); }
       closeModal(); render();
@@ -2813,7 +2864,6 @@
     ref = doc(db, 'users', user.uid, 'data', 'tracker');
     stop = onSnapshot(ref, { includeMetadataChanges: true }, (snap) => {
       const linked = localStorage.getItem('mt_linked') === user.uid;
-      // First time on this device: wait for the real online copy before deciding
       if (!linked && snap.metadata.fromCache) return;
       btn.textContent = '✓ Synced';
       if (snap.metadata.hasPendingWrites) return;
