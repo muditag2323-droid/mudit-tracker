@@ -1030,7 +1030,11 @@
 
   function save() {
     recalcLT(state);
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem('mt_updatedAt', String(Date.now()));
+    } catch (e) {}
+    if (window.cloudSave) window.cloudSave();
   }
 
   function applyTheme() {
@@ -2065,7 +2069,7 @@
           <section class="card">
             <div class="card-head"><h2 class="card-title">Data, Backup &amp; Phone Install</h2></div>
             <p style="font-size:12.5px;color:var(--text-2);margin-bottom:12px;line-height:1.5;">
-              Your data is stored privately inside this browser (<code>localStorage</code>). Use <b>Export / Import JSON</b> to back up or move between your laptop and phone.
+              Sign in with Google (the Sync button) to keep your laptop and phone in step. Use <b>Export JSON Backup</b> to keep your own copy.
             </p>
             <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
               <button class="btn btn-soft-spruce" data-action="export-json">Export JSON Backup</button>
@@ -2757,9 +2761,82 @@
 
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
 
+  // ==================== SYNC BRIDGE ====================
+  window.mtApp = {
+    read: () => JSON.stringify(state),
+    apply: (json) => {
+      state = normalizeState(JSON.parse(json));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      applyTheme(); render();
+    }
+  };
+
   // ==================== BOOT ====================
   render();
 })();
+</script>
+<button id="syncBtn" style="position:fixed;right:14px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:50;padding:9px 14px;border-radius:999px;border:0;background:#0F6A57;color:#fff;font:600 13px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer;">Sign in to sync</button>
+<script type="module">
+  const V = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  const { initializeApp } = await import(V + 'firebase-app.js');
+  const { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } = await import(V + 'firebase-auth.js');
+  const { initializeFirestore, persistentLocalCache, doc, setDoc, onSnapshot } = await import(V + 'firebase-firestore.js');
+
+  const app = initializeApp({
+    apiKey: "AIzaSyAD1i_i1jZPe-sLZ6mVjA6NviXaXWCJ2ZU",
+    authDomain: "mudit-tracker.firebaseapp.com",
+    projectId: "mudit-tracker",
+    storageBucket: "mudit-tracker.firebasestorage.app",
+    messagingSenderId: "52609978825",
+    appId: "1:52609978825:web:7ae44e1b84568b5f0cd818"
+  });
+  const auth = getAuth(app);
+  const db = initializeFirestore(app, { localCache: persistentLocalCache() });
+  const btn = document.getElementById('syncBtn');
+  let ref = null, stop = null, ready = false, timer = null;
+
+  const updatedAt = () => Number(localStorage.getItem('mt_updatedAt')) || 0;
+  const failed = (e) => { btn.textContent = 'Sync error'; alert('Sync problem: ' + (e.code || e.message)); };
+
+  function upload() {
+    clearTimeout(timer); timer = null;
+    if (ref && ready) setDoc(ref, { json: window.mtApp.read(), updatedAt: updatedAt() || Date.now() }).catch(failed);
+  }
+  window.cloudSave = () => { clearTimeout(timer); timer = setTimeout(upload, 500); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden && timer) upload(); });
+
+  onAuthStateChanged(auth, (user) => {
+    if (stop) { stop(); stop = null; }
+    ready = false; ref = null;
+    btn.textContent = user ? 'Connecting…' : 'Sign in to sync';
+    if (!user) return;
+    ref = doc(db, 'users', user.uid, 'data', 'tracker');
+    stop = onSnapshot(ref, { includeMetadataChanges: true }, (snap) => {
+      const linked = localStorage.getItem('mt_linked') === user.uid;
+      // First time on this device: wait for the real online copy before deciding
+      if (!linked && snap.metadata.fromCache) return;
+      btn.textContent = '✓ Synced';
+      if (snap.metadata.hasPendingWrites) return;
+      ready = true;
+      if (!snap.exists()) {
+        if (!snap.metadata.fromCache) upload();
+      } else {
+        const cloud = snap.data();
+        if (!linked) localStorage.setItem('mt_backup_before_sync', window.mtApp.read());
+        if (!linked || cloud.updatedAt > updatedAt()) {
+          localStorage.setItem('mt_updatedAt', String(cloud.updatedAt));
+          window.mtApp.apply(cloud.json);
+        } else if (cloud.updatedAt < updatedAt()) upload();
+      }
+      localStorage.setItem('mt_linked', user.uid);
+    }, failed);
+  });
+
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!auth.currentUser) signInWithPopup(auth, new GoogleAuthProvider()).catch(failed);
+    else if (confirm('Sign out of sync on this device?')) { localStorage.removeItem('mt_linked'); signOut(auth); }
+  });
 </script>
 </body>
 </html>
