@@ -465,7 +465,7 @@
   const LEGACY_KEY = 'mudit_tracker_site_v1';
   const AI_KEY_STORAGE = 'mt_gemini_key';
   const AI_MODEL_STORAGE = 'mt_gemini_model';
-  const DEFAULT_AI_MODEL = 'gemini-2.5-flash';
+  const DEFAULT_AI_MODEL = 'gemini-3.5-flash-lite';
   const MAX_TODAY = 4;
   const SKILL_CATS = ['Hard / Technical', 'Business / Domain', 'Soft / Leverage'];
   const SKILL_STATES = ['To Learn', 'Learning', 'Done'];
@@ -550,7 +550,6 @@
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
           responseMimeType: 'application/json',
-          temperature: 0.25
         }
       })
     });
@@ -1983,7 +1982,7 @@ Logs: ${JSON.stringify(compact)}`;
               </div>
               <div class="field">
                 <label class="field-label">Model ID</label>
-                <input class="input mono" id="aiModelInput" value="${esc(savedModel)}" placeholder="gemini-2.5-flash">
+                <input class="input mono" id="aiModelInput" value="${esc(savedModel)}" placeholder="gemini-3.5-flash-lite">
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button type="submit" class="btn btn-primary">Save AI Settings</button>
