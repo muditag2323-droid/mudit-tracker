@@ -845,7 +845,7 @@
     const today = todayISO();
     return {
       version: 2,
-      theme: state ? state.theme : 'light',
+      theme: 'light',
       lastOpenedDate: today,
       challenge: {
         title: 'Mudit Tracker',
@@ -2554,7 +2554,7 @@
     }
     else if (act === 'do-clear-all') {
       pushUndo('Cleared all data');
-      state = makeBlankState(); save(); closeModal(); render();
+      const keep = state.theme; state = makeBlankState(); state.theme = keep; save(); closeModal(); render();
     }
   });
 
